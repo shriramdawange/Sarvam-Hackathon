@@ -19,7 +19,7 @@ export async function signUpWithEmail(prevState: unknown, formData: FormData) {
   if (!email || !password) {
     return { error: "Email and password are required." } as const;
   }
-  if (password.length < 8 || !/[a-z]/i.test(password) || !/\\d/.test(password)) {
+  if (password.length < 8 || !/[a-z]/i.test(password) || !/\d/.test(password)) {
     return { error: "Password must be at least 8 characters and include a letter and a number." } as const;
   }
   if (fullName.length > 120) return { error: "Name must be 120 characters or fewer." } as const;
@@ -83,7 +83,7 @@ export async function requestPasswordReset(prevState: unknown, formData: FormDat
 
 export async function confirmPasswordReset(prevState: unknown, formData: FormData) {
   const password = String(formData.get("password") ?? "");
-  if (password.length < 8 || !/[a-z]/i.test(password) || !/\\d/.test(password)) {
+  if (password.length < 8 || !/[a-z]/i.test(password) || !/\d/.test(password)) {
     return { error: "Password must be at least 8 characters and include a letter and a number." } as const;
   }
 
