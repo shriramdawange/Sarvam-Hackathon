@@ -135,7 +135,7 @@ declare
   v_user_id uuid := p_user_id;
   v_updated integer;
 begin
-  if auth.role() <> 'service_role' then raise exception 'Server role required'; end if;
+  if coalesce(auth.role(), '') <> 'service_role' then raise exception 'Server role required'; end if;
   if v_user_id is null then raise exception 'User ID required'; end if;
   if p_input_tokens < 0 or p_output_tokens < 0 then raise exception 'Token counts cannot be negative'; end if;
   if p_latency_ms is not null and p_latency_ms < 0 then raise exception 'Latency cannot be negative'; end if;
@@ -208,7 +208,7 @@ declare
   v_actor_id uuid := p_actor_user_id;
   v_log_id uuid;
 begin
-  if auth.role() <> 'service_role' then raise exception 'Server role required'; end if;
+  if coalesce(auth.role(), '') <> 'service_role' then raise exception 'Server role required'; end if;
   if v_actor_id is null then raise exception 'Actor user ID required'; end if;
   if p_event_type is null or char_length(p_event_type) not between 1 and 100 then
     raise exception 'Invalid audit event type';
