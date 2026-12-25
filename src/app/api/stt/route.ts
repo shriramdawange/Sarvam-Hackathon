@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   const language = String(form?.get("language") ?? "en").slice(0, 12);
   let reservation;
   try {
-    reservation = await reserveUsage(ctx.supabase, "speech_to_text", config.limits.aiPerHour);
+    reservation = await reserveUsage(ctx.user.id, "speech_to_text", config.limits.aiPerHour);
   } catch {
     return NextResponse.json({ error: "Usage controls are not ready. Apply the platform readiness migration." }, { status: 503 });
   }
@@ -40,18 +40,18 @@ export async function POST(request: Request) {
   const startedAt = Date.now();
   try {
     const result = await speechToText(file, language);
-    await finalizeUsage(ctx.supabase, {
+    await finalizeUsage(ctx.user.id, {
       eventId: reservation.eventId, status: "succeeded", provider: "sarvam",
       model: config.sarvam.sttModel, latencyMs: Date.now() - startedAt,
       metadata: { audioBytes: file.size, language: result.language },
     }).catch(() => undefined);
-    await writeAuditLog(ctx.supabase, {
+    await writeAuditLog(ctx.user.id, {
       eventType: "ai.speech.transcribed",
       metadata: { audioBytes: file.size, language: result.language, latencyMs: Date.now() - startedAt },
     }).catch(() => undefined);
     return NextResponse.json(result);
   } catch {
-    await finalizeUsage(ctx.supabase, {
+    await finalizeUsage(ctx.user.id, {
       eventId: reservation.eventId, status: "failed", provider: "sarvam",
       model: config.sarvam.sttModel, latencyMs: Date.now() - startedAt,
     }).catch(() => undefined);
