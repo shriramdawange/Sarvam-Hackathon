@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getRequestContext, notConfiguredResponse } from "@/lib/auth/request-user";
 import { getFinanceDatasetWith, ALL_TIME_START, ALL_TIME_END } from "@/lib/data";
-import { runAgent } from "@/lib/agent/engine";
+import { runAgent, type AgentResponse } from "@/lib/agent/engine";
 import { finalizeUsage, reserveUsage, writeAuditLog } from "@/lib/usage/ledger";
 
 export const dynamic = "force-dynamic";
@@ -59,7 +59,13 @@ export async function POST(request: Request) {
       .insert({ user_id: user.id, title: question.slice(0, 80) })
       .select("id")
       .single();
-    if (error || !data) return NextResponse.json({ error: "Could not start a conversation." }, { status: 500 });
+    if (error || !data) {
+      await finalizeUsage(user.id, {
+        eventId: reservation.eventId, status: "failed",
+        provider: isSarvamConfigured() ? "sarvam" : "local",
+      }).catch(() => undefined);
+      return NextResponse.json({ error: "Could not start a conversation." }, { status: 500 });
+    }
     conversationId = data.id as string;
   }
 
@@ -76,7 +82,7 @@ export async function POST(request: Request) {
     .map((m) => ({ role: m.role as "user" | "assistant", content: m.content as string }));
 
   const startedAt = Date.now();
-  let response;
+  let response: AgentResponse;
   try {
     const dataset = await getFinanceDatasetWith(supabase, user.id, ALL_TIME_START, ALL_TIME_END);
     response = await runAgent(question, dataset, history);
