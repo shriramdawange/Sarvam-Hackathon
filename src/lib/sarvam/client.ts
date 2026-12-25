@@ -139,7 +139,7 @@ export async function chatCompletion(
   };
   if (tools && tools.length > 0) body.tools = tools;
 
-  const res = await request<SarvamChatResponse>({ path: "/v1/chat/completions", body });
+  const res = await request<SarvamChatResponse>({ path: "/v2/chat/completions", body });
   const message = res.choices?.[0]?.message;
   const content = typeof message?.content === "string" ? message.content : "";
 
