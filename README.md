@@ -1,8 +1,8 @@
-# CHIRKUT — Personal Financial Intelligence
+# DARK — Personal Financial Intelligence
 
 **Understand your money. Decide smarter. Live better.**
 
-CHIRKUT is a personal finance intelligence platform for everyday financial life. It brings recorded income, expenses, accounts, borrowing, lending, EMIs, recurring payments, budgets and savings goals together, then helps users understand those records through financial calculations and a Sarvam-powered AI companion.
+DARK is a personal finance intelligence platform for everyday financial life. It brings recorded income, expenses, accounts, borrowing, lending, EMIs, recurring payments, budgets and savings goals together, then helps users understand those records through financial calculations and a Sarvam-powered AI companion.
 
 ## Applications
 
@@ -25,7 +25,7 @@ CHIRKUT is a personal finance intelligence platform for everyday financial life.
 5. **No silent financial access.** No bank scraping, no silent SMS/inbox reading and no requests for passwords, OTPs or UPI PINs.
 6. **AI supports decisions, not regulated advice.** Calculations are deterministic; the model explains results and can propose actions for user approval.
 
-## CHIRKUT experience
+## DARK experience
 
 The authenticated app uses a reference-led warm fintech design:
 
@@ -191,4 +191,4 @@ mobile/                 Flutter companion
 
 ---
 
-**CHIRKUT — Your money, made clear.**
+**DARK — Your money, made clear.**

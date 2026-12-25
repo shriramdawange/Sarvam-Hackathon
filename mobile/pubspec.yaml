@@ -1,5 +1,5 @@
 name: paisasense_mobile
-description: PaisaSense AI companion. Shares Supabase auth and data with the web app.
+description: DARK personal finance companion. Shares Supabase auth and data with the web app.
 publish_to: none
 version: 1.0.0+1
 

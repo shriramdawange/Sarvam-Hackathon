@@ -6,18 +6,18 @@ import { ThemeProvider } from "@/components/theme-provider";
 
 export const metadata: Metadata = {
   title: {
-    default: "CHIRKUT — Your Personal Financial Companion",
-    template: `%s · CHIRKUT`,
+    default: "DARK — Your Personal Financial Companion",
+    template: `%s · DARK`,
   },
   description:
-    "CHIRKUT brings your income, spending, accounts, borrowing, EMIs and savings goals together to help you understand your money and make smarter decisions.",
+    "DARK brings your income, spending, accounts, borrowing, EMIs and savings goals together to help you understand your money and make smarter decisions.",
   keywords: [
-    "CHIRKUT", "personal finance", "budget", "expense tracker India",
+    "DARK", "personal finance", "budget", "expense tracker India",
     "UPI", "EMI", "savings goals", "financial intelligence", "Sarvam AI",
   ],
-  authors: [{ name: "CHIRKUT" }],
+  authors: [{ name: "DARK" }],
   openGraph: {
-    title: "CHIRKUT — Your Personal Financial Companion",
+    title: "DARK — Your Personal Financial Companion",
     description: "Understand your money. Decide smarter. Live better.",
     type: "website",
   },

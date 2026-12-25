@@ -1,6 +1,6 @@
-# PaisaSense AI — Mobile companion (Flutter)
+# DARK — Mobile companion (Flutter)
 
-The mobile app is a companion to the PaisaSense web app. It uses the same Supabase project, the same
+The mobile app is a companion to the DARK web app. It uses the same Supabase project, the same
 accounts, the same tables and the same finance engine. Sign-in works both ways: an account created on
 the web signs in here, and the reverse. Changes made on one platform appear on the other through Supabase
 Realtime.
@@ -54,14 +54,14 @@ test/
 ## Set-up
 
 Requirements: Flutter 3.27 or newer (Dart 3.5 or newer), the Android SDK for Android builds, and a
-running PaisaSense web app that uses the same Supabase project.
+DARK that uses the same Supabase project.
 
 1. **Generate the platform folders.** This repository holds the Dart source. The Android runner is created
    by the Flutter tool:
 
    ```bash
    cd mobile
-   flutter create --platforms=android --project-name paisasense_mobile --org ai.paisasense .
+   flutter create --platforms=android --project-name DARK_mobile --org ai.DARK .
    ```
 
    `flutter create` leaves existing files alone. If it adds `test/widget_test.dart`, delete it, because it

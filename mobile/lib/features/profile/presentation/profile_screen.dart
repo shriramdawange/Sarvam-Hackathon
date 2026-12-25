@@ -76,7 +76,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       Text(
                         profile.valueOrNull?.fullName?.isNotEmpty == true
                             ? profile.valueOrNull!.fullName!
-                            : 'PaisaSense user',
+                            : 'DARK',
                         style: theme.textTheme.titleMedium,
                       ),
                       Text(email, style: theme.textTheme.bodyMedium),
@@ -127,7 +127,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
           const SizedBox(height: 24),
           Text(
-            'PaisaSense AI companion · version 1.0.0',
+            'DARK companion · version 1.0.0',
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall,
           ),

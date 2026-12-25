@@ -62,15 +62,14 @@ function isActive(pathname: string, href: string) {
 
 function BrandMark() {
   return (
-    <Link href="/overview" className="group flex shrink-0 items-center gap-2.5" aria-label="CHIRKUT home">
+    <Link href="/overview" className="group flex shrink-0 items-center gap-2.5" aria-label="DARK home">
       <span className="flex h-10 w-10 items-center justify-center rounded-[14px] bg-primary text-primary-foreground shadow-sm transition-transform group-hover:-rotate-6">
         <svg viewBox="0 0 32 32" fill="none" className="h-6 w-6" aria-hidden="true">
-          <path d="M22.8 7.5a12 12 0 1 0 1.4 16.2" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round"/>
-          <path d="M21.5 11.2 27 7.4l-.1 7" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M10 5.5v21h5.5a10.5 10.5 0 0 0 0-21H10Z" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
       </span>
       <span className="flex flex-col leading-none">
-        <span className="text-[16px] font-bold tracking-[-0.045em]">CHIRKUT</span>
+        <span className="text-[16px] font-bold tracking-[-0.045em]">DARK</span>
         <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">Money, made clear</span>
       </span>
     </Link>
@@ -107,7 +106,7 @@ export function AppShell({
           <BrandMark />
 
           <nav aria-label="Primary navigation" className="ml-4 hidden min-w-0 flex-1 justify-center lg:flex">
-            <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border/70 bg-card p-1.5 chirkut-scroll">
+            <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border/70 bg-card p-1.5 dark-scroll">
               {topTabs.map((tab) => {
                 const active = isActive(pathname, tab.href);
                 return (
@@ -259,7 +258,7 @@ export function AppShell({
               })}
             </nav>
             <div className="mt-4 rounded-xl bg-muted/70 p-3 text-[10px] leading-relaxed text-muted-foreground">
-              Your financial data is private. CHIRKUT uses your records to power its insights.
+              Your financial data is private. DARK uses your records to power its insights.
             </div>
           </aside>
         </div>
