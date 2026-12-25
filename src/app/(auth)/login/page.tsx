@@ -90,7 +90,7 @@ function LoginForm() {
         </form>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          New to PaisaSense?{" "}
+          New to DARK?{" "}
           <Link href="/register" className="font-medium text-primary hover:underline">
             Create an account
           </Link>
