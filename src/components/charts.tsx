@@ -108,6 +108,11 @@ export function SavingsLineChart({ data }: { data: MonthlyPoint[] }) {
   );
 }
 
+/** Backwards-compatible name used by the analytics page. */
+export function SavingsTrendChart({ data }: { data: MonthlyPoint[] }) {
+  return <SavingsLineChart data={data} />;
+}
+
 export function GoalRadial({ name, progress }: { name: string; progress: number }) {
   const value = Math.max(0, Math.min(100, progress));
   return (
