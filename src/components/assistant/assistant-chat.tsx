@@ -224,7 +224,7 @@ export function AssistantChat({
             <Sparkles className="h-4 w-4" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">PaisaSense companion</p>
+            <p className="text-sm font-medium">DARK companion</p>
             <p className="text-[11px] text-muted-foreground">
               {sarvamEnabled ? "Powered by Sarvam AI · reads your records only" : "Offline reasoning mode · reads your records only"}
             </p>
