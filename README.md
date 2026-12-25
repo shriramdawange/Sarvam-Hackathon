@@ -1,219 +1,194 @@
-# PaisaSense AI — Unified Personal Finance Intelligence
+# CHIRKUT — Personal Financial Intelligence
 
-A production-oriented personal finance platform for Indian households. It unifies income, expenses,
-borrowing, lending, EMIs, recurring bills, budgets and savings goals into one financial picture, and
-explains it through an AI companion powered by Sarvam AI.
+**Understand your money. Decide smarter. Live better.**
 
-- **Web app** (this directory): Next.js App Router, TypeScript, Tailwind CSS, shadcn-style UI, Recharts.
-- **Mobile companion** (`mobile/`): Flutter, sharing the same Supabase project, auth and database. See [`mobile/README.md`](mobile/README.md).
-- **Backend**: Supabase (Postgres, Auth, Row Level Security, Realtime). Sarvam AI is called only from server code.
+CHIRKUT is a personal finance intelligence platform for everyday financial life. It brings recorded income, expenses, accounts, borrowing, lending, EMIs, recurring payments, budgets and savings goals together, then helps users understand those records through financial calculations and a Sarvam-powered AI companion.
 
-## Principles
+## Applications
 
-1. **Every figure comes from stored rows.** Dashboards, analytics and AI answers are computed from
-   `transactions`, `loans`, `emi_schedules`, `budgets` and `savings_goals`. No demo numbers are shown as real.
-2. **One schema, one calculation engine.** `src/lib/finance.ts` is the only place that classifies money.
-   The AI tools call the same functions, so the chat and the dashboard can never disagree.
-3. **Financial rules are enforced in code, not just in copy.**
-   - Borrowed money is not income. Lent money is not an expense.
-   - Internal transfers are neither income nor expense.
-   - Refunds are recoveries, not earnings.
-   - Loan principal and debt servicing are excluded from ordinary spending.
-   - Savings-account transfers are not consumption.
-4. **Security by default.** Row Level Security on every user table, with ownership checks on every foreign
-   reference. Secrets (Supabase service role, Sarvam API key) exist only on the server. The browser and the
-   Flutter app use the publishable key and the user's own session.
-5. **No scraping, no silent access.** No UPI or bank scraping, no SMS or inbox reading, and no requests for
-   banking passwords, OTPs or UPI PINs. Data arrives through manual entry, CSV/XLSX statements, and text
-   that the user pastes or uploads.
-6. **Educational, not advisory.** AI answers and lessons are framed as budgeting guidance. They are not
-   regulated investment, tax, credit or legal advice.
+- **Web:** Next.js App Router, TypeScript, Tailwind CSS, Recharts.
+- **Mobile:** Flutter application in `mobile/`, sharing the same Supabase project and financial data.
+- **Backend:** Supabase PostgreSQL, Auth, Row Level Security and Realtime.
+- **AI:** Sarvam AI, called only from server-side modules.
+
+## Product principles
+
+1. **Supabase is the financial source of truth.** Dashboard metrics and AI tool results derive from stored user records.
+2. **One financial calculation engine.** `src/lib/finance.ts` owns financial classification and calculations. The UI and assistant use the same logic.
+3. **Financial rules are encoded in software.**
+   - Borrowed money is not income.
+   - Lending is a receivable, not ordinary spending.
+   - Internal transfers do not increase income or expenses.
+   - Refunds are recoveries, not new earnings.
+   - Loan principal servicing is separated from consumption spending.
+4. **Safe by default.** Every user-owned table is protected with RLS; secrets remain server-side.
+5. **No silent financial access.** No bank scraping, no silent SMS/inbox reading and no requests for passwords, OTPs or UPI PINs.
+6. **AI supports decisions, not regulated advice.** Calculations are deterministic; the model explains results and can propose actions for user approval.
+
+## CHIRKUT experience
+
+The authenticated app uses a reference-led warm fintech design:
+
+- Warm light-gray canvas and rounded white surfaces.
+- Orange emphasis for key earnings and positive action.
+- Charcoal/ink for strong contrast and spending metrics.
+- Compact vertical icon rail with horizontal pill navigation.
+- Responsive mobile bottom navigation.
+- Shared financial pages for activity, accounts, loans, EMIs, budgets, goals, reports and AI coaching.
+- Dark mode retains the same semantic palette.
+
+The overview dashboard displays actual records: recorded balance, income, spending, cash flow, account summaries, transactions, category analysis, goal progress, upcoming commitments and AI insights.
+
+**Safe-to-Spend is a planning estimate, not a live bank balance or guarantee of affordability.** It must state its inputs and data limitations and should be checked against current account information and upcoming obligations.
 
 ## Feature map
 
-| Module | Route | What it does |
+| Module | Route | Purpose |
 | --- | --- | --- |
-| Financial Command Center | `/overview` | Income, expenses, net cash flow, recorded balance, savings rate, fixed commitments, AI insights, charts, goals, dues |
-| Transactions | `/transactions` | Searchable, filterable, paginated ledger; create, edit, delete |
-| Income | `/income` | Income by source, monthly trend, recent income |
-| Expenses | `/expenses` | Spend by category and payment method, largest items, period switcher |
-| Loans & lending | `/loans` | Borrowings and receivables, repayments with principal/interest split, outstanding balance |
-| EMIs & bills | `/emis` | Monthly EMI and recurring-bill commitments, upcoming and overdue dues |
-| Budgets | `/budgets` | Monthly and yearly limits per category, usage against consumption spend |
-| Goals | `/goals` | Targets, contributions, required monthly savings, at-risk detection |
-| Analytics | `/analytics` | Trends, savings, mix, largest expenses |
-| AI assistant | `/assistant` | Tool-calling companion; voice input (STT) and spoken answers (TTS); approval-gated actions |
-| Financial literacy | `/literacy` | Short, practical lessons on borrowing, saving and protection |
-| Settings | `/settings` | Profile, accounts, consent records, CSV export, import history, data erasure, sign-out |
-| Imports | dialog on dashboard / ledger | CSV, XLSX, pasted SMS alerts, pasted email text; preview, duplicate detection, selective import |
+| Financial overview | `/overview` | Balances, cash flow, income, spending, insights and goals |
+| Transactions | `/transactions` | Searchable financial ledger and transaction entry |
+| Income | `/income` | Income by source and period |
+| Expenses | `/expenses` | Expense categories and trends |
+| Loans & lending | `/loans` | Borrowed and lent money, repayments and balances |
+| EMIs & bills | `/emis` | Recurring obligations and due dates |
+| Budgets | `/budgets` | Spending limits and budget utilization |
+| Goals | `/goals` | Savings targets and contributions |
+| Analytics | `/analytics` | Trends and financial summaries |
+| AI companion | `/assistant` | Sarvam-powered financial Q&A and action proposals |
+| Financial literacy | `/literacy` | Practical money education |
+| Settings | `/settings` | Profile, accounts, consent, export and privacy |
 
-## Mobile API
+## Technical stack
 
-The Flutter companion calls these Route Handlers with the user's Supabase access token (`Authorization: Bearer`).
-The server verifies the token with Supabase Auth and runs every query under that user's session, so RLS applies.
+### Web
+- Next.js App Router
+- React 19
+- TypeScript
+- Tailwind CSS
+- Recharts
+- Lucide React
 
-| Route | Purpose |
-| --- | --- |
-| `GET /api/summary?period=month` | Summary, monthly series, categories, insights, budget usage and goals, from the same finance engine as the web dashboard |
-| `POST /api/assistant` | Companion chat with the same agent loop and tools. Write actions are returned as proposals and are never executed from the API |
-| `POST /api/documents` | Text extraction from a PDF, PNG or JPEG using Sarvam document understanding. Nothing is written to the ledger |
+### Mobile
+- Flutter
+- Dart
+- Riverpod
+- go_router
+- Supabase Flutter SDK
 
-Routes return `503` when Supabase is not configured and `401` without a valid session.
+### Backend and data
+- Supabase PostgreSQL
+- Supabase Auth
+- Row Level Security
+- Supabase Storage and Realtime
+- Next.js Route Handlers and server actions
+- Zod validation
 
-## AI companion
+### AI
+- Sarvam chat/reasoning model
+- Saaras speech-to-text
+- Bulbul text-to-speech
+- Mayura translation
+- Sarvam Vision for supported document understanding
 
-The assistant runs an agent loop (`src/lib/agent/engine.ts`):
+Model identifiers and request details are configurable. Verify them against the current Sarvam API documentation before production deployment.
 
-1. **Observe**: the question and recent conversation history are loaded.
-2. **Analyse**: Sarvam chat model (`sarvam-105b`) chooses read-only tools.
-3. **Act**: up to three tool rounds. Tools (`src/lib/agent/tools.ts`) include financial summary,
-   monthly cash flow, expenses by category, income sources, outstanding loans, upcoming EMIs, recurring
-   payments, savings-goal progress, purchase affordability, and savings plans.
-4. **Propose**: write actions (`create_budget_draft`, `create_savings_goal`) are never executed by the model.
-   They appear as proposals that the user must approve in the UI.
+## AI execution model
 
-When `SARVAM_API_KEY` is absent, or the Sarvam service errors, the assistant falls back to a deterministic
-local engine (`src/lib/agent/local.ts`) that answers from the same dataset. The UI shows which engine
-answered.
-
-Sarvam endpoints used (server-side only, `src/lib/sarvam/client.ts`):
-
-| Capability | Default model | Route |
-| --- | --- | --- |
-| Chat / reasoning / tool calling | `sarvam-105b` | `askAssistant` server action |
-| Speech to text | `saaras:v4` | `POST /api/stt` |
-| Text to speech | `bulbul:v4-flash` | `POST /api/tts` |
-| Translation | `mayura:v1` | `translateText` helper |
-| Document understanding | `sarvam-vision-v1` | `extractDocumentText` helper |
-
-Voice routes require an authenticated session, return 503 when Sarvam is not configured, and never store audio.
-
-## Import pipeline
-
-`src/lib/imports/engine.ts` is a pure parsing module with no I/O:
-
-- **CSV** with automatic delimiter detection and header aliasing (date, description, debit/credit, balance).
-- **XLSX** first sheet via `xlsx`.
-- **SMS and email text** parsed for amount, direction, date, method (UPI, card, net banking) and merchant.
-- Each row gets a stable fingerprint. Duplicates are flagged against existing rows before anything is written.
-- `previewImportRows` / `previewTextImport` show the result; `confirmImport` writes an `import_batches` record
-  plus only the selected, non-duplicate rows.
-
-## Repository layout
-
+```text
+User question
+    ↓
+Intent and context understanding
+    ↓
+Authorized financial tools
+    ↓
+Deterministic finance engine
+    ↓
+Structured results
+    ↓
+Sarvam explanation
+    ↓
+Recommendation or proposed action
+    ↓
+User approval for consequential writes
 ```
-src/
-  app/
-    (auth)/            login, register, forgot/reset password
-    (app)/             authenticated application pages (session guard in layout)
-    api/stt, api/tts   authenticated speech routes (server-side Sarvam calls)
-    auth/callback      PKCE code exchange
-    page.tsx           public landing page
-  components/          UI primitives (ui/), feature components, charts
-  lib/
-    actions/           server actions (transactions, accounts, loans, plans, imports, assistant, settings)
-    agent/             tool registry, deterministic fallback, agent loop
-    imports/engine.ts  statement and text parsing
-    finance.ts         the financial calculation engine
-    sarvam/client.ts   Sarvam REST client
-    supabase/          browser, server and middleware clients
-    validation.ts      zod schemas shared by forms and actions
-  types/db.ts          domain model
-supabase/migrations/   schema, RLS policies, system categories, realtime publication
-mobile/                Flutter companion (source; see mobile/README.md)
-```
+
+The AI cannot run unrestricted SQL, access arbitrary user records or execute financial actions without authorization.
+
+## Data ingestion
+
+MVP supported methods:
+- Manual transaction entry.
+- CSV and XLSX statements.
+- User-provided transaction message text.
+- User-provided email content.
+
+Future data integrations must use supported, consent-based mechanisms. Direct access to Google Pay, PhonePe or bank applications must not be assumed. Any Account Aggregator integration must use an eligible regulated partner and follow applicable rules.
 
 ## Getting started
 
-Requirements: Node.js 20.11+ (22 LTS recommended), npm 10+, a Supabase project.
+Requirements: Node.js 20.11+, npm 10+ and a Supabase project.
 
 ```bash
 npm install
-cp .env.example .env.local      # fill in the values described below
+cp .env.example .env.local
 ```
 
-### 1. Create the database
-
-Use one Supabase project for both web and mobile. Apply the migrations in order:
+Configure the environment variables listed in `.env.example`, then apply the Supabase migrations:
 
 ```bash
 supabase link --project-ref <your-project-ref>
 supabase db push
 ```
 
-Migrations are `supabase/migrations/*.sql`. Apply them with the Supabase CLI, or paste them into the SQL
-editor in order.
-
-The migrations create the 16 tables, enable Row Level Security on all of them, add ownership checks on
-foreign references, create a trigger that provisions a `profiles` row on sign-up, seed the 33 system
-categories, and publish the user tables to Supabase Realtime for cross-platform sync.
-
-Then enable email auth in *Authentication → Providers*. In *Authentication → URL configuration* add
-`http://localhost:3000/auth/callback` (and your production URL) to the redirect allow-list.
-
-### 2. Environment variables
-
-| Variable | Scope | Purpose |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | public | Project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public | Publishable (anon) key |
-| `SARVAM_API_KEY` | **server only** | Enables Sarvam chat, speech and translation |
-| `NEXT_PUBLIC_APP_URL` | public | Canonical origin for links |
-| `NEXT_PUBLIC_AI_DEMO_MODE` | public | Allows the deterministic fallback engine when Sarvam is absent |
-
-The app does not hold a service-role key. All data access runs under the signed-in user's session, so RLS
-applies to every query. Missing `NEXT_PUBLIC_SUPABASE_*` values are reported by `missingPublicEnv()` in
-`src/lib/config.ts`.
-
-### 3. Run
+Run locally:
 
 ```bash
-npm run dev       # http://localhost:3000
-npm run typecheck   # tsc --noEmit
+npm run dev
+npm run typecheck
 npm run lint
-npm run test        # vitest
+npm run test
 npm run build
 ```
 
-## Deployment (Vercel)
+## Environment and secrets
 
-1. Import the repository in Vercel and set the root directory to the repository root.
-2. Add every variable from `.env.example` for the Production and Preview environments. Mark
-   `SARVAM_API_KEY` as sensitive.
-3. Set `NEXT_PUBLIC_APP_URL` to the deployed origin and add the same origin's `/auth/callback` to the
-   Supabase redirect allow-list.
-4. Deploy. Every `/app` route is rendered per request, so no user data is cached at the edge.
+- `NEXT_PUBLIC_SUPABASE_URL`: public Supabase project URL.
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: public publishable key.
+- `SARVAM_API_KEY`: server-only Sarvam API key.
+- `NEXT_PUBLIC_APP_URL`: deployed app URL.
 
-## Security checklist
+Never commit `.env.local`, service-role keys, Sarvam secrets, bank credentials, OTPs or UPI PINs.
 
-- [x] RLS enabled on all 16 tables (`enable row level security`), with policies that check `auth.uid()`.
-- [x] Cross-table references (account, category, loan, goal, batch, conversation) verified inside RLS `with check` clauses.
-- [x] `anon` role has no table privileges.
-- [x] Sarvam key is read only by server modules (`src/lib/sarvam`, Route Handlers, server actions). The app has no service-role key.
-- [x] Route Handlers that the Flutter app calls accept a Supabase access token as `Authorization: Bearer` and verify it with Supabase Auth. They run queries under that user's token, so RLS applies.
-- [x] Middleware refreshes sessions and redirects unauthenticated users away from `/(app)` routes.
-- [x] Server actions validate every input with zod and re-check the session before writing.
-- [x] Audio is processed in memory and not persisted. Uploaded statements are parsed in memory; only the resulting rows are stored.
-- [x] Users can export their CSV, withdraw consent, and erase all financial data from Settings.
-- [ ] Rate limiting values are defined (`AI_RATE_LIMIT_PER_HOUR`, `IMPORT_RATE_LIMIT_PER_HOUR`) but need a shared store (for example Upstash or a Postgres counter table) before they are enforced in multi-instance production.
+## Repository layout
 
-## Known limitations
-
-- Pasted SMS and email text is parsed heuristically. Bank formats vary, so every row goes through a preview step.
-- RBI's mandatory SMS-alert rule for electronic transactions above ₹500 takes effect on 1 January 2027. Not every
-  transaction will produce an SMS, so statement import remains the reliable route.
-- `POST /api/documents` extracts text from a PDF, PNG or JPEG with Sarvam document understanding (needs `SARVAM_API_KEY`). The import dialog does not accept PDF uploads yet. Extracted text needs a review step before it becomes transactions.
-- Sarvam endpoint details come from the public API documentation at `docs.sarvam.ai`. Check them against the
-  current docs before going live, especially request field names for speech and vision.
-
-## Testing
-
-```bash
-npm run test
+```text
+src/
+  app/                 Next.js routes and API endpoints
+  components/          Shared shell, dashboard, forms, charts and UI
+  lib/
+    actions/           Authenticated server actions
+    agent/             Tool registry and agent loop
+    finance.ts         Deterministic financial calculation engine
+    imports/           CSV/XLSX/text import parsing
+    sarvam/            Server-side Sarvam client
+    supabase/          Browser/server Supabase clients
+  types/               Financial domain types
+supabase/
+  migrations/          Database schema and RLS policies
+mobile/                 Flutter companion
 ```
 
-The finance engine and import parser are pure functions and are covered by unit tests in `src/**/*.test.ts`.
+## Engineering rules
 
-## Licence
+- Preserve one shared financial ledger for web and Flutter.
+- Reuse existing finance engine functions.
+- Never put secret keys in client components.
+- Keep RLS enabled and test cross-user isolation.
+- Keep amounts in safe integer minor units or appropriate decimal representations.
+- Preview imports and handle duplicates before writing.
+- Make the source and confidence of financial data visible.
+- Do not present estimates as verified account information.
 
-Proprietary. All rights reserved unless a licence file is added.
+---
+
+**CHIRKUT — Your money, made clear.**
