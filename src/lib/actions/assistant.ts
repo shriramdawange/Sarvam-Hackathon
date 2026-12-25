@@ -7,6 +7,8 @@ import { getFinanceDataset } from "@/lib/data";
 import { resolvePeriod } from "@/lib/period";
 import { createBudget, createSavingsGoal } from "@/lib/actions/plans";
 import type { AiMessage } from "@/types/db";
+import { config, isSarvamConfigured } from "@/lib/config";
+import { finalizeUsage, reserveUsage, writeAuditLog } from "@/lib/usage/ledger";
 
 async function loadMessages(conversationId: string | null, user: { id: string }) {
   const supabase = await createSupabaseServerClient();
@@ -32,6 +34,22 @@ export async function askAssistant(
   const user = await requireUser();
   const supabase = await createSupabaseServerClient();
 
+  let reservation;
+  try {
+    reservation = await reserveUsage(
+      supabase,
+      "assistant",
+      config.limits.aiPerHour,
+      isSarvamConfigured() ? "sarvam" : "local",
+      isSarvamConfigured() ? config.sarvam.chatModel : "local",
+    );
+  } catch {
+    return { ok: false, error: "Usage controls are not ready. Apply the platform readiness migration before using AI." };
+  }
+  if (!reservation.allowed || !reservation.eventId) {
+    return { ok: false, error: "Hourly AI request limit reached. Please try again later." };
+  }
+
   let conversation = conversationId;
   if (!conversation) {
     const { data } = await supabase
@@ -41,13 +59,53 @@ export async function askAssistant(
       .maybeSingle();
     conversation = data?.id ?? null;
   }
+  if (!conversation) {
+    await finalizeUsage(supabase, {
+      eventId: reservation.eventId, status: "failed",
+      provider: isSarvamConfigured() ? "sarvam" : "local",
+    }).catch(() => undefined);
+    return { ok: false, error: "Could not start a conversation. Please retry." };
+  }
 
-  const dataset = await getFinanceDataset(user.id, new Date(2000, 0, 1), new Date());
-  const history = (await loadMessages(conversation, user))
-    .filter((m) => m.role === "user" || m.role === "assistant")
-    .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+  const startedAt = Date.now();
+  let response: AgentResponse;
+  try {
+    const dataset = await getFinanceDataset(user.id, new Date(2000, 0, 1), new Date());
+    const history = (await loadMessages(conversation, user))
+      .filter((m) => m.role === "user" || m.role === "assistant")
+      .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+    response = await runAgent(trimmed, dataset, history);
+  } catch {
+    await finalizeUsage(supabase, {
+      eventId: reservation.eventId, status: "failed",
+      provider: isSarvamConfigured() ? "sarvam" : "local",
+      latencyMs: Date.now() - startedAt,
+    }).catch(() => undefined);
+    return { ok: false, error: "The assistant could not complete this request." };
+  }
 
-  const response = await runAgent(trimmed, dataset, history);
+  const usageTracked = await finalizeUsage(supabase, {
+    eventId: reservation.eventId,
+    inputTokens: response.usage?.inputTokens ?? 0,
+    outputTokens: response.usage?.outputTokens ?? 0,
+    latencyMs: Date.now() - startedAt,
+    status: response.mode === "error" ? "failed" : "succeeded",
+    provider: response.mode === "sarvam" ? "sarvam" : "local",
+    model: response.model ?? (response.mode === "sarvam" ? config.sarvam.chatModel : "local"),
+  }).then(() => true).catch(() => false);
+
+  await writeAuditLog(supabase, {
+    eventType: "ai.assistant.requested",
+    resourceType: "ai_conversation",
+    resourceId: conversation,
+    metadata: {
+      mode: response.mode,
+      inputTokens: response.usage?.inputTokens ?? 0,
+      outputTokens: response.usage?.outputTokens ?? 0,
+      latencyMs: Date.now() - startedAt,
+      usageTracked,
+    },
+  }).catch(() => undefined);
 
   await supabase.from("ai_messages").insert({
     conversation_id: conversation,
@@ -83,6 +141,15 @@ export async function executeAgentAction(
       month: Number(args.month ?? new Date().getMonth() + 1),
       limit_amount: Number(args.limit_amount),
     });
+    if (result.ok) {
+      const user = await requireUser();
+      const supabase = await createSupabaseServerClient();
+      await writeAuditLog(supabase, {
+        eventType: "finance.budget.created",
+        targetUserId: user.id,
+        resourceType: "budget",
+      }).catch(() => undefined);
+    }
     return result.ok
       ? { ok: true, message: "Budget draft saved." }
       : { ok: false, message: result.error };
@@ -97,6 +164,15 @@ export async function executeAgentAction(
       priority: (args.priority as "low" | "medium" | "high") ?? "medium",
       status: "active",
     });
+    if (result.ok) {
+      const user = await requireUser();
+      const supabase = await createSupabaseServerClient();
+      await writeAuditLog(supabase, {
+        eventType: "finance.savings_goal.created",
+        targetUserId: user.id,
+        resourceType: "savings_goal",
+      }).catch(() => undefined);
+    }
     return result.ok
       ? { ok: true, message: "Savings goal created." }
       : { ok: false, message: result.error };
@@ -121,6 +197,11 @@ export async function deleteConversation(id: string) {
   const user = await requireUser();
   const supabase = await createSupabaseServerClient();
   await supabase.from("ai_conversations").delete().eq("id", id).eq("user_id", user.id);
+  await writeAuditLog(supabase, {
+    eventType: "ai.conversation.deleted",
+    resourceType: "ai_conversation",
+    resourceId: id,
+  }).catch(() => undefined);
   revalidatePath("/assistant");
   return { ok: true as const };
 }
