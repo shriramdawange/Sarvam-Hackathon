@@ -36,7 +36,7 @@ export async function signUpWithEmail(prevState: unknown, formData: FormData) {
 
   if (error) return { error: error.message } as const;
   if (data.user) {
-    await writeAuditLog(supabase, { eventType: "auth.account.created" }).catch(() => undefined);
+    await writeAuditLog(data.user.id, { eventType: "auth.account.created" }).catch(() => undefined);
   }
 
   return { ok: true, message: "Account created. Check your inbox to confirm your email." } as const;
@@ -53,7 +53,7 @@ export async function signInWithEmail(prevState: unknown, formData: FormData) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: error.message } as const;
   if (data.user) {
-    await writeAuditLog(supabase, { eventType: "auth.session.created" }).catch(() => undefined);
+    await writeAuditLog(data.user.id, { eventType: "auth.session.created" }).catch(() => undefined);
   }
 
   redirect(safeRedirectPath(next));
@@ -63,7 +63,7 @@ export async function signOut() {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.auth.getUser();
   if (data.user) {
-    await writeAuditLog(supabase, { eventType: "auth.session.ended" }).catch(() => undefined);
+    await writeAuditLog(data.user.id, { eventType: "auth.session.ended" }).catch(() => undefined);
   }
   await supabase.auth.signOut();
   redirect("/login");
