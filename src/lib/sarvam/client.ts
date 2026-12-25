@@ -104,6 +104,7 @@ export interface ChatCompletionResult {
   toolCalls?: { name: string; arguments: Record<string, unknown> }[];
   raw: unknown;
   model: string;
+  usage?: { promptTokens: number; completionTokens: number; totalTokens: number };
 }
 
 interface SarvamChatResponse {
@@ -116,6 +117,13 @@ interface SarvamChatResponse {
     };
   }[];
   model?: string;
+  usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+}
+
+function safeTokenCount(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? Math.floor(value)
+    : 0;
 }
 
 export async function chatCompletion(
@@ -153,7 +161,18 @@ export async function chatCompletion(
     throw new SarvamError("Sarvam returned an empty completion");
   }
 
-  return { content, toolCalls, raw: res, model: res.model ?? config.sarvam.chatModel };
+  const usage = res.usage
+    ? {
+        promptTokens: safeTokenCount(res.usage.prompt_tokens),
+        completionTokens: safeTokenCount(res.usage.completion_tokens),
+        totalTokens: safeTokenCount(
+          res.usage.total_tokens ??
+            safeTokenCount(res.usage.prompt_tokens) + safeTokenCount(res.usage.completion_tokens),
+        ),
+      }
+    : undefined;
+
+  return { content, toolCalls, raw: res, model: res.model ?? config.sarvam.chatModel, usage };
 }
 
 /* -------------------------------------------------------------------------- */
