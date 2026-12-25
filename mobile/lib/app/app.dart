@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'router.dart';
 import 'theme.dart';
 
-class DARK extends ConsumerWidget {
-  const DARK({super.key});
+class DarkApp extends ConsumerWidget {
+  const DarkApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
