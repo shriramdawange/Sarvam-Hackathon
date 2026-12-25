@@ -38,6 +38,8 @@ export interface AgentResponse {
   pendingActions: AgentPendingAction[];
   mode: "sarvam" | "local" | "error";
   error?: string;
+  usage?: { inputTokens: number; outputTokens: number };
+  model?: string;
 }
 
 const SYSTEM_PROMPT = `You are the PaisaSense AI financial companion for an Indian household.
@@ -82,6 +84,9 @@ export async function runAgent(
   const ctx = { dataset, currency: "INR" };
   const toolCalls: AgentToolCall[] = [];
   const pendingActions: AgentPendingAction[] = [];
+  let inputTokens = 0;
+  let outputTokens = 0;
+  let usedModel: string | undefined;
 
   const messages: ChatMessage[] = [
     { role: "system", content: SYSTEM_PROMPT },
@@ -96,11 +101,17 @@ export async function runAgent(
         maxTokens: 1400,
       });
 
+      inputTokens += completion.usage?.promptTokens ?? 0;
+      outputTokens += completion.usage?.completionTokens ?? 0;
+      usedModel = completion.model ?? usedModel;
       const calls = completion.toolCalls ?? [];
 
       if (calls.length === 0) {
         const answer = completion.content || localAnswer(question, dataset);
-        return { answer, toolCalls, pendingActions, mode: "sarvam" };
+        return {
+          answer, toolCalls, pendingActions, mode: "sarvam",
+          usage: { inputTokens, outputTokens }, model: usedModel,
+        };
       }
 
       // Assistant turn with tool calls.
@@ -169,8 +180,14 @@ export async function runAgent(
       { temperature: 0.3, maxTokens: 1200 },
     );
 
+    inputTokens += final.usage?.promptTokens ?? 0;
+    outputTokens += final.usage?.completionTokens ?? 0;
+    usedModel = final.model ?? usedModel;
     const answer = final.content || localAnswer(question, dataset);
-    return { answer, toolCalls, pendingActions, mode: "sarvam" };
+    return {
+      answer, toolCalls, pendingActions, mode: "sarvam",
+      usage: { inputTokens, outputTokens }, model: usedModel,
+    };
   } catch (err) {
     if (err instanceof SarvamError) {
       return {
@@ -179,6 +196,8 @@ export async function runAgent(
         pendingActions,
         mode: "error",
         error: err.message,
+        usage: { inputTokens, outputTokens },
+        model: usedModel,
       };
     }
     return {
@@ -187,6 +206,8 @@ export async function runAgent(
       pendingActions,
       mode: "error",
       error: (err as Error).message,
+      usage: { inputTokens, outputTokens },
+      model: usedModel,
     };
   }
 }
