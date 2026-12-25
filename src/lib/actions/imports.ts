@@ -9,6 +9,7 @@ import {
 } from "@/lib/imports/engine";
 import { transactionSchema } from "@/lib/validation";
 import { config } from "@/lib/config";
+import { finalizeUsage, reserveUsage, writeAuditLog } from "@/lib/usage/ledger";
 
 export interface ImportPreview {
   rows: ParsedRow[];
@@ -31,6 +32,15 @@ export async function previewImportRows(
 
   const user = await requireUser();
   const supabase = await createSupabaseServerClient();
+  let reservation;
+  try {
+    reservation = await reserveUsage(supabase, "import_preview", config.limits.importPerHour, "local", "local-parser");
+  } catch {
+    return { rows: [], unique: [], duplicates: [], total: 0, error: "Import controls are not ready. Apply the platform readiness migration." };
+  }
+  if (!reservation.allowed || !reservation.eventId) {
+    return { rows: [], unique: [], duplicates: [], total: 0, error: "Hourly import preview limit reached. Please try again later." };
+  }
 
   const parsed = rowsToParsed(rawRows as Record<string, string>[], source);
   const existing = await supabase
@@ -44,6 +54,14 @@ export async function previewImportRows(
   );
 
   const { unique, duplicates } = dedupeRows(parsed, existingFingerprints, rowFingerprint);
+  await finalizeUsage(supabase, {
+    eventId: reservation.eventId, status: "succeeded", provider: "local",
+    metadata: { source, rowCount: parsed.length },
+  }).catch(() => undefined);
+  await writeAuditLog(supabase, {
+    eventType: "finance.import.previewed",
+    metadata: { source, rowCount: parsed.length, uniqueCount: unique.length },
+  }).catch(() => undefined);
   return { rows: parsed, unique, duplicates, total: parsed.length };
 }
 
@@ -60,6 +78,15 @@ export async function previewTextImport(
 
   const user = await requireUser();
   const supabase = await createSupabaseServerClient();
+  let reservation;
+  try {
+    reservation = await reserveUsage(supabase, "import_preview", config.limits.importPerHour, "local", "local-parser");
+  } catch {
+    return { rows: [], unique: [], duplicates: [], total: 0, error: "Import controls are not ready. Apply the platform readiness migration." };
+  }
+  if (!reservation.allowed || !reservation.eventId) {
+    return { rows: [], unique: [], duplicates: [], total: 0, error: "Hourly import preview limit reached. Please try again later." };
+  }
 
   const { parseEmailText, parseSmsText } = await import("@/lib/imports/engine");
   const parsed = source === "sms" ? parseSmsText(trimmed) : parseEmailText(trimmed);
@@ -74,6 +101,14 @@ export async function previewTextImport(
   );
 
   const { unique, duplicates } = dedupeRows(parsed, existingFingerprints, rowFingerprint);
+  await finalizeUsage(supabase, {
+    eventId: reservation.eventId, status: "succeeded", provider: "local",
+    metadata: { source, rowCount: parsed.length },
+  }).catch(() => undefined);
+  await writeAuditLog(supabase, {
+    eventType: "finance.import.previewed",
+    metadata: { source, rowCount: parsed.length, uniqueCount: unique.length },
+  }).catch(() => undefined);
   return { rows: parsed, unique, duplicates, total: parsed.length };
 }
 
@@ -93,6 +128,16 @@ export async function confirmImport(rows: unknown[], source: "csv" | "xlsx" | "p
   );
 
   if (parsed.length === 0) return { ok: false, error: "Nothing to import" };
+
+  let reservation;
+  try {
+    reservation = await reserveUsage(supabase, "import_confirm", config.limits.importPerHour, "local", "local-importer");
+  } catch {
+    return { ok: false, error: "Import controls are not ready. Apply the platform readiness migration." };
+  }
+  if (!reservation.allowed || !reservation.eventId) {
+    return { ok: false, error: "Hourly import confirmation limit reached. Please try again later." };
+  }
 
   const existing = await supabase
     .from("transactions")
@@ -153,7 +198,13 @@ export async function confirmImport(rows: unknown[], source: "csv" | "xlsx" | "p
 
   if (payload.length > 0) {
     const { error } = await supabase.from("transactions").insert(payload);
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      await finalizeUsage(supabase, {
+        eventId: reservation.eventId, status: "failed", provider: "local",
+        metadata: { source, rowCount: parsed.length, reason: "transaction_insert_failed" },
+      }).catch(() => undefined);
+      return { ok: false, error: error.message };
+    }
   }
 
   if (batch?.data?.id) {
@@ -164,6 +215,14 @@ export async function confirmImport(rows: unknown[], source: "csv" | "xlsx" | "p
       .eq("user_id", user.id);
   }
 
+  await finalizeUsage(supabase, {
+    eventId: reservation.eventId, status: "succeeded", provider: "local",
+    metadata: { source, rowCount: parsed.length, insertedCount: payload.length, duplicateCount: duplicates.length },
+  }).catch(() => undefined);
+  await writeAuditLog(supabase, {
+    eventType: "finance.import.confirmed",
+    metadata: { source, rowCount: parsed.length, insertedCount: payload.length, duplicateCount: duplicates.length },
+  }).catch(() => undefined);
   return { ok: true, inserted: payload.length, batchId: batch?.data?.id ?? "" };
 }
 
