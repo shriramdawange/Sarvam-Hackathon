@@ -143,7 +143,6 @@ export async function executeAgentAction(
     });
     if (result.ok) {
       const user = await requireUser();
-      const supabase = await createSupabaseServerClient();
       await writeAuditLog(user.id, {
         eventType: "finance.budget.created",
         targetUserId: user.id,
@@ -166,7 +165,6 @@ export async function executeAgentAction(
     });
     if (result.ok) {
       const user = await requireUser();
-      const supabase = await createSupabaseServerClient();
       await writeAuditLog(user.id, {
         eventType: "finance.savings_goal.created",
         targetUserId: user.id,
