@@ -240,6 +240,6 @@ create policy profiles_select_platform_admin
 comment on table public.ai_usage_events is
   'Server-reserved AI/API requests and verified provider token usage. Direct client writes are revoked.';
 comment on table public.platform_audit_logs is
-  'Append-only platform audit events. Written through the authenticated audit RPC.';
+  'Append-only platform audit events. Written through a server-role-only audit RPC.';
 comment on function public.is_platform_admin() is
   'Checks the immutable Supabase Auth app_metadata role claim; never use user_metadata for authorization.';
