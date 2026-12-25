@@ -4,7 +4,7 @@ import * as React from "react";
 
 type Theme = "light" | "dark" | "system";
 
-const STORAGE_KEY = "paisasense-theme";
+const STORAGE_KEY = "dark-theme";
 
 interface ThemeContextValue {
   theme: Theme;
