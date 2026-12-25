@@ -8,7 +8,7 @@ import { OverviewClient } from "@/components/dashboard/overview-client";
 import { PageLoader } from "@/components/ui/spinner";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "CHIRKUT Financial Overview" };
+export const metadata = { title: "DARK Financial Overview" };
 
 function previousPeriod(period: ReturnType<typeof resolvePeriod>) {
   const start = new Date(period.start);
