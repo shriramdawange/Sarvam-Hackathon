@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
   let reservation;
   try {
-    reservation = await reserveUsage(supabase, "document_extract", config.limits.importPerHour);
+    reservation = await reserveUsage(ctx.user.id, "document_extract", config.limits.importPerHour);
   } catch {
     return NextResponse.json(
       { error: "Usage controls are not ready. Apply the platform readiness migration before using document extraction." },
@@ -67,20 +67,20 @@ export async function POST(request: Request) {
   const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
   try {
     const text = await extractDocumentText(base64, file.type);
-    await finalizeUsage(supabase, {
+    await finalizeUsage(ctx.user.id, {
       eventId: reservation.eventId,
       status: "succeeded",
       provider: "sarvam",
       model: config.sarvam.visionModel,
       latencyMs: Date.now() - startedAt,
     }).catch(() => undefined);
-    await writeAuditLog(supabase, {
+    await writeAuditLog(ctx.user.id, {
       eventType: "ai.document.extracted",
       metadata: { mimeType: file.type, sizeBytes: file.size, latencyMs: Date.now() - startedAt },
     }).catch(() => undefined);
     return NextResponse.json({ text, fileName: file.name });
   } catch {
-    await finalizeUsage(supabase, {
+    await finalizeUsage(ctx.user.id, {
       eventId: reservation.eventId,
       status: "failed",
       provider: "sarvam",
