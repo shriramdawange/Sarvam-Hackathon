@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { config } from "@/lib/config";
+import { safeRedirectPath } from "@/lib/security/redirects";
+import { writeAuditLog } from "@/lib/usage/ledger";
 
 function redirectUrl(path: string) {
   const base = config.app.url.replace(/\/$/, "");
@@ -17,12 +19,13 @@ export async function signUpWithEmail(prevState: unknown, formData: FormData) {
   if (!email || !password) {
     return { error: "Email and password are required." } as const;
   }
-  if (password.length < 8) {
-    return { error: "Password must be at least 8 characters." } as const;
+  if (password.length < 8 || !/[a-z]/i.test(password) || !/\\d/.test(password)) {
+    return { error: "Password must be at least 8 characters and include a letter and a number." } as const;
   }
+  if (fullName.length > 120) return { error: "Name must be 120 characters or fewer." } as const;
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -32,6 +35,9 @@ export async function signUpWithEmail(prevState: unknown, formData: FormData) {
   });
 
   if (error) return { error: error.message } as const;
+  if (data.user) {
+    await writeAuditLog(supabase, { eventType: "auth.account.created" }).catch(() => undefined);
+  }
 
   return { ok: true, message: "Account created. Check your inbox to confirm your email." } as const;
 }
@@ -44,20 +50,21 @@ export async function signInWithEmail(prevState: unknown, formData: FormData) {
   if (!email || !password) return { error: "Email and password are required." } as const;
 
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: error.message } as const;
+  if (data.user) {
+    await writeAuditLog(supabase, { eventType: "auth.session.created" }).catch(() => undefined);
+  }
 
-  redirect(safeNext(next));
-}
-
-function safeNext(next: string): string {
-  if (!next.startsWith("/")) return "/overview";
-  if (next.startsWith("//")) return "/overview";
-  return next;
+  redirect(safeRedirectPath(next));
 }
 
 export async function signOut() {
   const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.auth.getUser();
+  if (data.user) {
+    await writeAuditLog(supabase, { eventType: "auth.session.ended" }).catch(() => undefined);
+  }
   await supabase.auth.signOut();
   redirect("/login");
 }
@@ -76,7 +83,9 @@ export async function requestPasswordReset(prevState: unknown, formData: FormDat
 
 export async function confirmPasswordReset(prevState: unknown, formData: FormData) {
   const password = String(formData.get("password") ?? "");
-  if (password.length < 8) return { error: "Password must be at least 8 characters." } as const;
+  if (password.length < 8 || !/[a-z]/i.test(password) || !/\\d/.test(password)) {
+    return { error: "Password must be at least 8 characters and include a letter and a number." } as const;
+  }
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.updateUser({ password });
