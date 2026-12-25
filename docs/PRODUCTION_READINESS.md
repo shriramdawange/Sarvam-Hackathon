@@ -55,13 +55,22 @@ The app has no self-service super-admin promotion feature. The role must be prov
 
 in the user's **app_metadata**. Do not set authorization roles in user-editable `user_metadata`. Existing access tokens may need to be refreshed or the user may need to sign in again before the new claim appears. Keep the number of super-admin accounts small and protect the administrative account with strong authentication.
 
-## Verification still required
+## CI verification and unresolved release blockers
+
+The GitHub Actions web CI workflow completed successfully on this branch using Node 22 and placeholder environment values:
+
+- `npm ci`: passed.
+- `npm run typecheck`: passed.
+- `npm run lint`: passed (some existing non-fatal warnings may remain).
+- `npm test`: passed — 38 tests across 4 files.
+- `npm run build`: passed.
+
+The same CI run reported **12 npm audit advisories: 4 moderate, 5 high and 3 critical**. Affected dependency families include Vitest/Vite, jsdom/parse5, Next/PostCSS, Zod and SheetJS `xlsx`. npm reported no automatic fix for the current `xlsx` package. Several proposed fixes are major-version upgrades, so they require a dedicated compatibility and regression pass; the audit has not been waived. Treat dependency remediation as a production release blocker.
 
 The following are not claimed as complete by this code-only change:
-
-- Install dependencies and run `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`.
 - Run database migration checks and RLS/role negative tests in an isolated test project.
 - Verify Sarvam's usage response shape against the selected production model. If the provider omits token usage, the stored token fields remain zero; do not infer tokens from character counts.
+- Remediate the 12 npm audit advisories, including the critical/high findings, and repeat the full CI suite. Do not ship a production build while unresolved critical/high advisories remain.
 - Review rate limiting across additional endpoints and add edge/WAF protection against distributed abuse. This quota is per authenticated user and does not replace infrastructure-level abuse protection.
 - Complete UI visual regression and accessibility checks.
 - Run `flutter analyze`, `flutter test` and Android release build on a machine with the Flutter SDK.
