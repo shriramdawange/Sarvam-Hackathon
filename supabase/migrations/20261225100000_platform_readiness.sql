@@ -46,6 +46,7 @@ grant select on public.ai_usage_events to authenticated;
 
 -- Atomic reservation: concurrent requests for one user/action cannot race past the hourly cap.
 create or replace function public.reserve_ai_usage(
+  p_user_id uuid,
   p_action text,
   p_hourly_limit integer,
   p_provider text default 'local',
@@ -58,19 +59,25 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_user_id uuid := auth.uid();
+  v_user_id uuid := p_user_id;
+  v_max_limit integer;
   v_used integer;
   v_event_id uuid;
   v_reset_at timestamptz;
 begin
-  if v_user_id is null then
-    raise exception 'Authentication required';
+  if auth.role() <> 'service_role' then
+    raise exception 'Server role required';
   end if;
+  if v_user_id is null then raise exception 'User ID required'; end if;
   if p_action not in ('assistant', 'document_extract', 'speech_to_text', 'text_to_speech') then
     raise exception 'Unsupported usage action';
   end if;
-  if p_hourly_limit < 1 or p_hourly_limit > 10000 then
-    raise exception 'Invalid hourly limit';
+  v_max_limit := case
+    when p_action in ('import_preview', 'import_confirm') then 20
+    else 60
+  end;
+  if p_hourly_limit is null or p_hourly_limit < 1 or p_hourly_limit > v_max_limit then
+    raise exception 'Hourly limit exceeds the server policy cap';
   end if;
   if p_provider not in ('sarvam', 'local') then
     raise exception 'Unsupported provider';
@@ -105,10 +112,11 @@ begin
 end;
 $$;
 
-revoke all on function public.reserve_ai_usage(text, integer, text, text, jsonb) from public, anon;
-grant execute on function public.reserve_ai_usage(text, integer, text, text, jsonb) to authenticated;
+revoke all on function public.reserve_ai_usage(uuid, text, integer, text, text, jsonb) from public, anon, authenticated;
+grant execute on function public.reserve_ai_usage(uuid, text, integer, text, text, jsonb) to service_role;
 
 create or replace function public.finalize_ai_usage(
+  p_user_id uuid,
   p_event_id uuid,
   p_input_tokens integer default 0,
   p_output_tokens integer default 0,
@@ -124,10 +132,11 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_user_id uuid := auth.uid();
+  v_user_id uuid := p_user_id;
   v_updated integer;
 begin
-  if v_user_id is null then raise exception 'Authentication required'; end if;
+  if auth.role() <> 'service_role' then raise exception 'Server role required'; end if;
+  if v_user_id is null then raise exception 'User ID required'; end if;
   if p_input_tokens < 0 or p_output_tokens < 0 then raise exception 'Token counts cannot be negative'; end if;
   if p_latency_ms is not null and p_latency_ms < 0 then raise exception 'Latency cannot be negative'; end if;
   if p_status not in ('succeeded', 'failed') then raise exception 'Invalid final usage status'; end if;
@@ -152,8 +161,8 @@ begin
 end;
 $$;
 
-revoke all on function public.finalize_ai_usage(uuid, integer, integer, integer, text, text, text, jsonb) from public, anon;
-grant execute on function public.finalize_ai_usage(uuid, integer, integer, integer, text, text, text, jsonb) to authenticated;
+revoke all on function public.finalize_ai_usage(uuid, uuid, integer, integer, integer, text, text, text, jsonb) from public, anon, authenticated;
+grant execute on function public.finalize_ai_usage(uuid, uuid, integer, integer, integer, text, text, text, jsonb) to service_role;
 
 create table if not exists public.platform_audit_logs (
   id uuid primary key default gen_random_uuid(),
@@ -183,6 +192,7 @@ grant select on public.platform_audit_logs to authenticated;
 
 -- Users can record only events attributed to their verified auth.uid().
 create or replace function public.write_platform_audit_log(
+  p_actor_user_id uuid,
   p_event_type text,
   p_target_user_id uuid default null,
   p_resource_type text default null,
@@ -195,10 +205,11 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_actor_id uuid := auth.uid();
+  v_actor_id uuid := p_actor_user_id;
   v_log_id uuid;
 begin
-  if v_actor_id is null then raise exception 'Authentication required'; end if;
+  if auth.role() <> 'service_role' then raise exception 'Server role required'; end if;
+  if v_actor_id is null then raise exception 'Actor user ID required'; end if;
   if p_event_type is null or char_length(p_event_type) not between 1 and 100 then
     raise exception 'Invalid audit event type';
   end if;
@@ -216,8 +227,8 @@ begin
 end;
 $$;
 
-revoke all on function public.write_platform_audit_log(text, uuid, text, text, jsonb) from public, anon;
-grant execute on function public.write_platform_audit_log(text, uuid, text, text, jsonb) to authenticated;
+revoke all on function public.write_platform_audit_log(uuid, text, uuid, text, text, jsonb) from public, anon, authenticated;
+grant execute on function public.write_platform_audit_log(uuid, text, uuid, text, text, jsonb) to service_role;
 
 -- A platform administrator may see a minimal user directory and usage/audit metadata.
 -- This does not grant access to transactions, balances, budgets, loans or other financial records.
