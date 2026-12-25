@@ -15,7 +15,7 @@ grant execute on function public.is_platform_admin() to authenticated;
 create table if not exists public.ai_usage_events (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
-  action text not null check (action in ('assistant', 'document_extract', 'speech_to_text', 'text_to_speech')),
+  action text not null check (action in ('assistant', 'document_extract', 'speech_to_text', 'text_to_speech', 'import_preview', 'import_confirm')),
   provider text not null default 'local' check (provider in ('sarvam', 'local')),
   model text,
   input_tokens integer not null default 0 check (input_tokens >= 0),
