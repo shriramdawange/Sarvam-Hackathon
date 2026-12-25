@@ -8,6 +8,11 @@ function value(raw: string | undefined, fallback = ""): string {
   return (raw ?? fallback).trim();
 }
 
+function boundedInteger(raw: string | undefined, fallback: number, maximum: number): number {
+  const parsed = Number(raw ?? fallback);
+  return Number.isSafeInteger(parsed) && parsed >= 1 && parsed <= maximum ? parsed : fallback;
+}
+
 export const config = {
   app: {
     name: value(process.env.NEXT_PUBLIC_APP_NAME, "DARK"),
@@ -31,9 +36,9 @@ export const config = {
     timeoutMs: Number(process.env.SARVAM_TIMEOUT_MS ?? 30_000),
   },
   limits: {
-    aiPerHour: Number(process.env.AI_RATE_LIMIT_PER_HOUR ?? 60),
-    importPerHour: Number(process.env.IMPORT_RATE_LIMIT_PER_HOUR ?? 20),
-    maxImportFileMb: Number(process.env.MAX_IMPORT_FILE_MB ?? 10),
+    aiPerHour: boundedInteger(process.env.AI_RATE_LIMIT_PER_HOUR, 60, 60),
+    importPerHour: boundedInteger(process.env.IMPORT_RATE_LIMIT_PER_HOUR, 20, 20),
+    maxImportFileMb: boundedInteger(process.env.MAX_IMPORT_FILE_MB, 10, 50),
   },
   flags: {
     aiDemoMode: (process.env.NEXT_PUBLIC_AI_DEMO_MODE ?? "true") === "true",
