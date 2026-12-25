@@ -8,8 +8,7 @@ import { OverviewClient } from "@/components/dashboard/overview-client";
 import { PageLoader } from "@/components/ui/spinner";
 
 export const dynamic = "force-dynamic";
-
-export const metadata = { title: "Financial Command Center" };
+export const metadata = { title: "CHIRKUT Financial Overview" };
 
 function previousPeriod(period: ReturnType<typeof resolvePeriod>) {
   const start = new Date(period.start);
@@ -45,10 +44,11 @@ export default async function OverviewPage({
   });
 
   const profile = await ensureProfile(user.id, user.email, (user.user_metadata?.full_name as string) ?? null);
+  const previous = previousPeriod(period);
 
   const [dataset, prevDataset, recent, categories, accounts] = await Promise.all([
     getFinanceDataset(user.id, period.start, period.end),
-    getFinanceDataset(user.id, previousPeriod(period).start, previousPeriod(period).end),
+    getFinanceDataset(user.id, previous.start, previous.end),
     getTransactions(user.id, { limit: 8 }),
     getCategories(user.id),
     getAccounts(user.id),
@@ -59,13 +59,13 @@ export default async function OverviewPage({
   const insights = generateInsights(dataset);
   const obligations = emiMetrics(dataset);
   const goals = dataset.goals
-    .filter((g) => g.status === "active")
-    .map((g) => goalProgress(g, dataset.goalContributions))
+    .filter((goal) => goal.status === "active")
+    .map((goal) => goalProgress(goal, dataset.goalContributions))
     .sort((a, b) => b.priority.localeCompare(a.priority))
     .slice(0, 3);
 
-  const delta = (current: number, previous: number) =>
-    previous > 0 ? ((current - previous) / previous) * 100 : current > 0 ? 100 : 0;
+  const delta = (current: number, previousValue: number) =>
+    previousValue > 0 ? ((current - previousValue) / previousValue) * 100 : current > 0 ? 100 : 0;
 
   return (
     <Suspense fallback={<PageLoader />}>

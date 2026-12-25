@@ -6,34 +6,27 @@ import { ThemeProvider } from "@/components/theme-provider";
 
 export const metadata: Metadata = {
   title: {
-    default: `${config.app.name} — Unified Personal Finance Intelligence`,
-    template: `%s · ${config.app.name}`,
+    default: "CHIRKUT — Your Personal Financial Companion",
+    template: `%s · CHIRKUT`,
   },
   description:
-    "PaisaSense AI unifies income, expenses, borrowing, lending, EMIs, budgets and goals into one intelligent financial picture, powered by Sarvam AI.",
+    "CHIRKUT brings your income, spending, accounts, borrowing, EMIs and savings goals together to help you understand your money and make smarter decisions.",
   keywords: [
-    "personal finance",
-    "budget",
-    "expense tracker India",
-    "UPI",
-    "EMI",
-    "savings goals",
-    "AI financial assistant",
-    "Sarvam AI",
+    "CHIRKUT", "personal finance", "budget", "expense tracker India",
+    "UPI", "EMI", "savings goals", "financial intelligence", "Sarvam AI",
   ],
-  authors: [{ name: "PaisaSense AI" }],
+  authors: [{ name: "CHIRKUT" }],
   openGraph: {
-    title: `${config.app.name} — Unified Personal Finance Intelligence`,
-    description:
-      "One platform for income, expenses, loans, EMIs, goals and AI-powered financial decisions.",
+    title: "CHIRKUT — Your Personal Financial Companion",
+    description: "Understand your money. Decide smarter. Live better.",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f8fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0f14" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f4f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#191715" },
   ],
   width: "device-width",
   initialScale: 1,

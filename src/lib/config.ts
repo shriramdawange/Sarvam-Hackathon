@@ -1,21 +1,16 @@
 /**
  * Centralised environment configuration.
  *
- * Rules:
- * - NEXT_PUBLIC_* values are read with literal `process.env.NAME` access. Next.js only inlines
- *   public variables into the browser bundle for literal property access, so do not refactor
- *   these into a dynamic lookup.
- * - Secrets (SARVAM_API_KEY) are only read by server modules. They are never prefixed with
- *   NEXT_PUBLIC_ and so are never inlined into client bundles.
+ * NEXT_PUBLIC_* values use literal process.env access for Next.js browser inlining.
+ * Secrets such as SARVAM_API_KEY remain server-only.
  */
-
 function value(raw: string | undefined, fallback = ""): string {
   return (raw ?? fallback).trim();
 }
 
 export const config = {
   app: {
-    name: value(process.env.NEXT_PUBLIC_APP_NAME, "PaisaSense AI"),
+    name: value(process.env.NEXT_PUBLIC_APP_NAME, "CHIRKUT"),
     url: value(process.env.NEXT_PUBLIC_APP_URL, "http://localhost:3000"),
     authRedirectUrl: value(process.env.NEXT_PUBLIC_AUTH_REDIRECT_URL, "http://localhost:3000/login"),
   },

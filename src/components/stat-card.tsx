@@ -10,7 +10,6 @@ interface StatCardProps {
   value: number;
   icon?: React.ReactNode;
   tone?: Tone;
-  /** Signed percentage change vs the previous period. Omit to hide the delta. */
   delta?: number;
   deltaLabel?: string;
   hint?: string;
@@ -26,11 +25,11 @@ const toneText: Record<Tone, string> = {
 };
 
 const toneIconBg: Record<Tone, string> = {
-  default: "bg-primary/10 text-primary",
-  success: "bg-success/15 text-success",
-  warning: "bg-warning/15 text-warning",
-  destructive: "bg-destructive/15 text-destructive",
-  info: "bg-info/15 text-info",
+  default: "bg-muted text-muted-foreground",
+  success: "bg-success/10 text-success",
+  warning: "bg-warning/10 text-warning",
+  destructive: "bg-destructive/10 text-destructive",
+  info: "bg-info/10 text-info",
 };
 
 export function StatCard({
@@ -54,27 +53,25 @@ export function StatCard({
           : "text-muted-foreground";
 
   return (
-    <Card className="overflow-hidden">
-      <CardContent className={cn("flex items-start justify-between gap-3", compact ? "p-4" : "p-5")}>
-        <div className="min-w-0 space-y-1.5">
-          <p className="truncate text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {label}
-          </p>
-          <p className={cn("tabular-nums font-semibold tracking-tight", toneText[tone], compact ? "text-xl" : "text-2xl")}>
+    <Card className="chirkut-card overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(32,34,31,.055)]">
+      <CardContent className={cn("flex items-start justify-between gap-3", compact ? "p-4" : "p-4 sm:p-5")}>
+        <div className="min-w-0 space-y-2">
+          <p className="truncate text-[10px] font-semibold uppercase tracking-[0.11em] text-muted-foreground">{label}</p>
+          <p className={cn("tabular-nums font-semibold tracking-[-0.04em]", toneText[tone], compact ? "text-xl" : "text-[22px] sm:text-[25px]")}>
             {formatINR(value)}
           </p>
           {typeof delta === "number" ? (
-            <p className={cn("flex items-center gap-1 text-xs", deltaTone)}>
-              <DeltaIcon className="h-3.5 w-3.5" />
+            <p className={cn("flex items-center gap-1 text-[10px]", deltaTone)}>
+              <DeltaIcon className="h-3 w-3" />
               <span className="tabular-nums">{Math.abs(delta).toFixed(1)}%</span>
-              <span className="text-muted-foreground">{deltaLabel}</span>
+              <span className="truncate text-muted-foreground">{deltaLabel}</span>
             </p>
           ) : hint ? (
-            <p className="text-xs text-muted-foreground">{hint}</p>
+            <p className="truncate text-[10px] text-muted-foreground">{hint}</p>
           ) : null}
         </div>
         {icon ? (
-          <span className={cn("flex shrink-0 items-center justify-center rounded-xl", toneIconBg[tone], compact ? "h-9 w-9 [&>svg]:h-4 [&>svg]:w-4" : "h-11 w-11 [&>svg]:h-5 [&>svg]:w-5")}>
+          <span className={cn("flex shrink-0 items-center justify-center rounded-xl", toneIconBg[tone], compact ? "h-8 w-8 [&>svg]:h-4 [&>svg]:w-4" : "h-9 w-9 [&>svg]:h-[18px] [&>svg]:w-[18px]")}>
             {icon}
           </span>
         ) : null}

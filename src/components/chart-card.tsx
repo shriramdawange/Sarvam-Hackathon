@@ -11,24 +11,17 @@ interface ChartCardProps {
   contentClassName?: string;
 }
 
-export function ChartCard({
-  title,
-  description,
-  children,
-  action,
-  className,
-  contentClassName,
-}: ChartCardProps) {
+export function ChartCard({ title, description, children, action, className, contentClassName }: ChartCardProps) {
   return (
-    <Card className={cn("flex flex-col", className)}>
-      <CardHeader className="flex-row items-start justify-between gap-3 space-y-0">
-        <div className="space-y-1">
-          <CardTitle>{title}</CardTitle>
-          {description ? <CardDescription>{description}</CardDescription> : null}
+    <Card className={cn("chirkut-card flex min-w-0 flex-col overflow-hidden transition-shadow duration-200 hover:shadow-[0_8px_24px_rgba(32,34,31,.045)]", className)}>
+      <CardHeader className="flex-row items-start justify-between gap-3 space-y-0 px-4 pb-2 pt-4 sm:px-5 sm:pt-5">
+        <div className="min-w-0 space-y-1">
+          <CardTitle className="text-[12px] font-semibold tracking-[-0.02em]">{title}</CardTitle>
+          {description ? <CardDescription className="text-[9px] leading-relaxed sm:text-[10px]">{description}</CardDescription> : null}
         </div>
-        {action}
+        {action ? <div className="shrink-0">{action}</div> : null}
       </CardHeader>
-      <CardContent className={cn("flex-1", contentClassName)}>{children}</CardContent>
+      <CardContent className={cn("min-w-0 flex-1 px-3 pb-4 pt-1 sm:px-4 sm:pb-5", contentClassName)}>{children}</CardContent>
     </Card>
   );
 }
