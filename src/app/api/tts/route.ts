@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
   let reservation;
   try {
-    reservation = await reserveUsage(ctx.supabase, "text_to_speech", config.limits.aiPerHour);
+    reservation = await reserveUsage(ctx.user.id, "text_to_speech", config.limits.aiPerHour);
   } catch {
     return NextResponse.json({ error: "Usage controls are not ready. Apply the platform readiness migration." }, { status: 503 });
   }
@@ -40,18 +40,18 @@ export async function POST(request: Request) {
   const startedAt = Date.now();
   try {
     const result = await textToSpeech(text, language, speaker);
-    await finalizeUsage(ctx.supabase, {
+    await finalizeUsage(ctx.user.id, {
       eventId: reservation.eventId, status: "succeeded", provider: "sarvam",
       model: config.sarvam.ttsModel, latencyMs: Date.now() - startedAt,
       metadata: { characters: text.length, language, speaker },
     }).catch(() => undefined);
-    await writeAuditLog(ctx.supabase, {
+    await writeAuditLog(ctx.user.id, {
       eventType: "ai.speech.generated",
       metadata: { characters: text.length, language, speaker, latencyMs: Date.now() - startedAt },
     }).catch(() => undefined);
     return NextResponse.json(result);
   } catch {
-    await finalizeUsage(ctx.supabase, {
+    await finalizeUsage(ctx.user.id, {
       eventId: reservation.eventId, status: "failed", provider: "sarvam",
       model: config.sarvam.ttsModel, latencyMs: Date.now() - startedAt,
     }).catch(() => undefined);
