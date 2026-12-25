@@ -93,8 +93,7 @@ export function OverviewClient(props: OverviewClientProps) {
   const savingsGoal = goals.find((goal) => goal.status === "active") ?? goals[0];
   const upcomingCommitments = Math.max(0, obligations.totalMonthlyCommitment);
   const emergencyReserve = Math.max(0, Math.min(summary.recordedBalance, upcomingCommitments * 0.25));
-  const plannedSavings = Math.max(0, summary.totalSavings);
-  const safeToSpendEstimate = Math.max(0, summary.recordedBalance - upcomingCommitments - emergencyReserve - plannedSavings);
+  const safeToSpendEstimate = Math.max(0, summary.recordedBalance - upcomingCommitments - emergencyReserve);
   const showSafeToSpend = hasAccountRecords || summary.recordedBalance > 0;
 
   const insightTone = {
@@ -261,10 +260,9 @@ export function OverviewClient(props: OverviewClientProps) {
                   <div className="flex items-center justify-between text-[10px]"><span className="text-muted-foreground">Recorded balance</span><span className="font-semibold tabular-nums">{formatINR(summary.recordedBalance)}</span></div>
                   <div className="flex items-center justify-between text-[10px]"><span className="text-muted-foreground">Known monthly commitments</span><span className="font-semibold tabular-nums">− {formatINR(upcomingCommitments)}</span></div>
                   <div className="flex items-center justify-between text-[10px]"><span className="text-muted-foreground">Planning reserve</span><span className="font-semibold tabular-nums">− {formatINR(emergencyReserve)}</span></div>
-                  <div className="flex items-center justify-between text-[10px]"><span className="text-muted-foreground">Current period net savings</span><span className="font-semibold tabular-nums">− {formatINR(plannedSavings)}</span></div>
                 </div>
                 <div className="mt-4 rounded-xl bg-muted/55 p-3 text-[9px] leading-relaxed text-muted-foreground">
-                  <Info className="mr-1 inline h-3 w-3" /> Estimate only. It uses the recorded balance and known commitments, not live bank availability. Review upcoming due dates and missing records before making a spending decision.
+                  <Info className="mr-1 inline h-3 w-3" /> Estimate only. It subtracts known commitments and a planning reserve from the recorded balance. It does not account for every future purchase, pending transaction or missing record, and is not live bank availability.
                 </div>
               </>
             ) : (
