@@ -10,7 +10,7 @@ class Env {
   static const String supabasePublishableKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 
   /// Origin of the Next.js web app that hosts `/api/summary` and `/api/assistant`,
-  /// for example `https://paisasense.example.com` or `http://10.0.2.2:3000` on the Android emulator.
+  /// for example `https://dark.example.com` or `http://10.0.2.2:3000` on the Android emulator.
   static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
   static bool get isConfigured =>
