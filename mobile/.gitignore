@@ -1,0 +1,12 @@
+# Flutter / Dart build output and local tooling
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.iml
+.idea/
+.vscode/
+local.properties
+# Never commit real keys. Pass them with --dart-define-from-file (see README).
+env.local.json
