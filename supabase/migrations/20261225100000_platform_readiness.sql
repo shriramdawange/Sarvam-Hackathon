@@ -69,7 +69,7 @@ begin
     raise exception 'Server role required';
   end if;
   if v_user_id is null then raise exception 'User ID required'; end if;
-  if p_action not in ('assistant', 'document_extract', 'speech_to_text', 'text_to_speech') then
+  if p_action not in ('assistant', 'document_extract', 'speech_to_text', 'text_to_speech', 'import_preview', 'import_confirm') then
     raise exception 'Unsupported usage action';
   end if;
   v_max_limit := case
@@ -190,7 +190,7 @@ revoke all on public.platform_audit_logs from anon;
 revoke insert, update, delete on public.platform_audit_logs from authenticated;
 grant select on public.platform_audit_logs to authenticated;
 
--- Users can record only events attributed to their verified auth.uid().
+-- Only the server role can append audit records for a session already verified by the app.
 create or replace function public.write_platform_audit_log(
   p_actor_user_id uuid,
   p_event_type text,
