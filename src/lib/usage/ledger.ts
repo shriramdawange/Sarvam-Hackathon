@@ -1,6 +1,12 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
-export type UsageAction = "assistant" | "document_extract" | "speech_to_text" | "text_to_speech" | "import_preview" | "import_confirm";
+export type UsageAction =
+  | "assistant"
+  | "document_extract"
+  | "speech_to_text"
+  | "text_to_speech"
+  | "import_preview"
+  | "import_confirm";
 export type UsageProvider = "sarvam" | "local";
 
 export interface UsageReservation {
@@ -9,14 +15,20 @@ export interface UsageReservation {
   retryAfterSeconds?: number;
 }
 
+/**
+ * Metering always uses a server-only service client. The user ID is supplied
+ * only after the route/server action has verified the user's Supabase session.
+ */
 export async function reserveUsage(
-  supabase: SupabaseClient,
+  userId: string,
   action: UsageAction,
   hourlyLimit: number,
   provider: UsageProvider = "sarvam",
   model?: string,
 ): Promise<UsageReservation> {
-  const { data, error } = await supabase.rpc("reserve_ai_usage", {
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin.rpc("reserve_ai_usage", {
+    p_user_id: userId,
     p_action: action,
     p_hourly_limit: hourlyLimit,
     p_provider: provider,
@@ -39,7 +51,7 @@ export async function reserveUsage(
 }
 
 export async function finalizeUsage(
-  supabase: SupabaseClient,
+  userId: string,
   input: {
     eventId: string;
     inputTokens?: number;
@@ -51,7 +63,9 @@ export async function finalizeUsage(
     metadata?: Record<string, unknown>;
   },
 ): Promise<void> {
-  const { data, error } = await supabase.rpc("finalize_ai_usage", {
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin.rpc("finalize_ai_usage", {
+    p_user_id: userId,
     p_event_id: input.eventId,
     p_input_tokens: input.inputTokens ?? 0,
     p_output_tokens: input.outputTokens ?? 0,
@@ -66,7 +80,7 @@ export async function finalizeUsage(
 }
 
 export async function writeAuditLog(
-  supabase: SupabaseClient,
+  actorUserId: string,
   input: {
     eventType: string;
     targetUserId?: string | null;
@@ -75,7 +89,9 @@ export async function writeAuditLog(
     metadata?: Record<string, unknown>;
   },
 ): Promise<void> {
-  const { error } = await supabase.rpc("write_platform_audit_log", {
+  const admin = createSupabaseAdminClient();
+  const { error } = await admin.rpc("write_platform_audit_log", {
+    p_actor_user_id: actorUserId,
     p_event_type: input.eventType,
     p_target_user_id: input.targetUserId ?? null,
     p_resource_type: input.resourceType ?? null,
