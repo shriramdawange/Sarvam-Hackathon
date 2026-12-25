@@ -210,7 +210,7 @@ export async function exportTransactions(): Promise<
   return {
     ok: true,
     csv: [header.join(","), ...lines].join("\n"),
-    filename: `paisasense-transactions-${new Date().toISOString().slice(0, 10)}.csv`,
+    filename: `dark-transactions-${new Date().toISOString().slice(0, 10)}.csv`,
   };
 }
 
