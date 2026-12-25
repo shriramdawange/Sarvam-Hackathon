@@ -124,7 +124,7 @@ MVP supported methods:
 
 Future data integrations must use supported, consent-based mechanisms. Direct access to Google Pay, PhonePe or bank applications must not be assumed. Any Account Aggregator integration must use an eligible regulated partner and follow applicable rules.
 
-## Getting started
+## Production readiness\n\nSee [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) for the code-level usage ledger, rate limits, admin access model, security notes and future rollout checklist. The migration described there is source code only and must be applied separately in an isolated, approved environment.\n\n## Getting started
 
 Requirements: Node.js 20.11+, npm 10+ and a Supabase project.
 
