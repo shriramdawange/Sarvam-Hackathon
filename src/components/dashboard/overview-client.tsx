@@ -9,18 +9,17 @@ import {
   AlertTriangle, CheckCircle2, ArrowUpRight, ArrowDownRight, ShieldCheck,
   HandCoins, Target, ReceiptText, CircleHelp,
 } from "lucide-react";
-import { formatINR, greeting } from "@/lib/utils";
+import { formatINR } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { PageHeader } from "@/components/page-header";
-import { StatCard } from "@/components/stat-card";
 import { ChartCard } from "@/components/chart-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Tabs } from "@/components/ui/tabs";
 import {
-  CashFlowAreaChart, CategoryDonut, GoalRadial, IncomeExpenseBarChart, ObligationsChart,
+  CategoryDonut, GoalRadial, IncomeExpenseBarChart, ObligationsChart,
 } from "@/components/charts";
 import { TransactionForm } from "@/components/transactions/transaction-form";
 import { TransactionTable } from "@/components/transactions/transaction-table";
@@ -79,16 +78,11 @@ export function OverviewClient(props: OverviewClientProps) {
     go({ period: "month", month: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}` });
   }
 
-  const today = new Date().toLocaleDateString("en-IN", {
-    weekday: "long", day: "numeric", month: "long", year: "numeric",
-  });
-
   const now = new Date();
   const hour = now.getHours();
   const salutation = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const displayName = profileName?.trim().split(/\s+/)[0] || "there";
   const monthlySeriesLast = monthlySeries.slice(-6);
-  const totalTracked = accounts.reduce((total, account) => total + (account.is_active ? Number(account.balance || 0) : 0), 0);
   const hasAccountRecords = accounts.length > 0;
   const savingsGoal = goals.find((goal) => goal.status === "active") ?? goals[0];
   const upcomingCommitments = Math.max(0, obligations.totalMonthlyCommitment);
@@ -168,7 +162,7 @@ export function OverviewClient(props: OverviewClientProps) {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 2xl:grid-cols-3">
-                  {accounts.slice(0, 3).map((account, index) => (
+                  {accounts.slice(0, 3).map((account) => (
                     <div key={account.id} className="min-w-0 rounded-xl border border-border/70 bg-muted/35 p-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate text-[10px] font-semibold">{account.name}</span>
