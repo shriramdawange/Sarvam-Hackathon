@@ -37,7 +37,7 @@ export async function askAssistant(
   let reservation;
   try {
     reservation = await reserveUsage(
-      supabase,
+      user.id,
       "assistant",
       config.limits.aiPerHour,
       isSarvamConfigured() ? "sarvam" : "local",
@@ -60,7 +60,7 @@ export async function askAssistant(
     conversation = data?.id ?? null;
   }
   if (!conversation) {
-    await finalizeUsage(supabase, {
+    await finalizeUsage(user.id, {
       eventId: reservation.eventId, status: "failed",
       provider: isSarvamConfigured() ? "sarvam" : "local",
     }).catch(() => undefined);
@@ -76,7 +76,7 @@ export async function askAssistant(
       .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
     response = await runAgent(trimmed, dataset, history);
   } catch {
-    await finalizeUsage(supabase, {
+    await finalizeUsage(user.id, {
       eventId: reservation.eventId, status: "failed",
       provider: isSarvamConfigured() ? "sarvam" : "local",
       latencyMs: Date.now() - startedAt,
@@ -84,7 +84,7 @@ export async function askAssistant(
     return { ok: false, error: "The assistant could not complete this request." };
   }
 
-  const usageTracked = await finalizeUsage(supabase, {
+  const usageTracked = await finalizeUsage(user.id, {
     eventId: reservation.eventId,
     inputTokens: response.usage?.inputTokens ?? 0,
     outputTokens: response.usage?.outputTokens ?? 0,
@@ -94,7 +94,7 @@ export async function askAssistant(
     model: response.model ?? (response.mode === "sarvam" ? config.sarvam.chatModel : "local"),
   }).then(() => true).catch(() => false);
 
-  await writeAuditLog(supabase, {
+  await writeAuditLog(user.id, {
     eventType: "ai.assistant.requested",
     resourceType: "ai_conversation",
     resourceId: conversation,
@@ -144,7 +144,7 @@ export async function executeAgentAction(
     if (result.ok) {
       const user = await requireUser();
       const supabase = await createSupabaseServerClient();
-      await writeAuditLog(supabase, {
+      await writeAuditLog(user.id, {
         eventType: "finance.budget.created",
         targetUserId: user.id,
         resourceType: "budget",
@@ -167,7 +167,7 @@ export async function executeAgentAction(
     if (result.ok) {
       const user = await requireUser();
       const supabase = await createSupabaseServerClient();
-      await writeAuditLog(supabase, {
+      await writeAuditLog(user.id, {
         eventType: "finance.savings_goal.created",
         targetUserId: user.id,
         resourceType: "savings_goal",
@@ -197,7 +197,7 @@ export async function deleteConversation(id: string) {
   const user = await requireUser();
   const supabase = await createSupabaseServerClient();
   await supabase.from("ai_conversations").delete().eq("id", id).eq("user_id", user.id);
-  await writeAuditLog(supabase, {
+  await writeAuditLog(user.id, {
     eventType: "ai.conversation.deleted",
     resourceType: "ai_conversation",
     resourceId: id,
