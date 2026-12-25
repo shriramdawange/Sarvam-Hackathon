@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type UsageAction = "assistant" | "document_extract" | "speech_to_text" | "text_to_speech";
+export type UsageAction = "assistant" | "document_extract" | "speech_to_text" | "text_to_speech" | "import_preview" | "import_confirm";
 export type UsageProvider = "sarvam" | "local";
 
 export interface UsageReservation {
