@@ -80,10 +80,12 @@ export function AppShell({
   children,
   profile,
   email,
+  isSuperAdmin = false,
 }: {
   children: React.ReactNode;
   profile: Profile | null;
   email: string;
+  isSuperAdmin?: boolean;
 }) {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
@@ -96,7 +98,10 @@ export function AppShell({
   }, [pathname]);
 
   const themeIcon = theme === "dark" ? <Moon /> : theme === "light" ? <Sun /> : <Monitor />;
-  const current = navItems.find((item) => isActive(pathname, item.href));
+  const visibleNavItems: NavItem[] = isSuperAdmin
+    ? [...navItems, { href: "/admin", label: "Platform admin", icon: <ShieldCheck /> }]
+    : navItems;
+  const current = visibleNavItems.find((item) => isActive(pathname, item.href));
   const currentLabel = current?.label ?? "Your money";
 
   return (
@@ -196,7 +201,7 @@ export function AppShell({
       <div className="mx-auto flex min-h-[calc(100vh-76px)] max-w-[1760px]">
         <aside className="sticky top-[76px] hidden h-[calc(100vh-76px)] w-[76px] shrink-0 flex-col items-center border-r border-border/70 bg-card/80 py-5 lg:flex">
           <nav aria-label="Finance sections" className="flex w-full flex-1 flex-col items-center gap-2">
-            {navItems.map((item) => {
+            {visibleNavItems.map((item) => {
               const active = isActive(pathname, item.href);
               return (
                 <Link
@@ -246,7 +251,7 @@ export function AppShell({
             </div>
             <p className="mb-3 mt-9 text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Your money workspace</p>
             <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
-              {navItems.map((item) => {
+              {visibleNavItems.map((item) => {
                 const active = isActive(pathname, item.href);
                 return (
                   <Link key={item.href} href={item.href} className={cn("flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium", active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
