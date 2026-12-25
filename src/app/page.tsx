@@ -86,7 +86,7 @@ export default function LandingPage() {
               </svg>
             </span>
             <span className="flex flex-col leading-none">
-              <span className="text-[15px] font-semibold tracking-tight">PaisaSense</span>
+              <span className="text-[15px] font-semibold tracking-tight">DARK</span>
               <span className="text-[10px] font-medium uppercase tracking-widest text-primary">AI</span>
             </span>
           </div>
