@@ -34,7 +34,7 @@ export async function previewImportRows(
   const supabase = await createSupabaseServerClient();
   let reservation;
   try {
-    reservation = await reserveUsage(supabase, "import_preview", config.limits.importPerHour, "local", "local-parser");
+    reservation = await reserveUsage(user.id, "import_preview", config.limits.importPerHour, "local", "local-parser");
   } catch {
     return { rows: [], unique: [], duplicates: [], total: 0, error: "Import controls are not ready. Apply the platform readiness migration." };
   }
@@ -54,11 +54,11 @@ export async function previewImportRows(
   );
 
   const { unique, duplicates } = dedupeRows(parsed, existingFingerprints, rowFingerprint);
-  await finalizeUsage(supabase, {
+  await finalizeUsage(user.id, {
     eventId: reservation.eventId, status: "succeeded", provider: "local",
     metadata: { source, rowCount: parsed.length },
   }).catch(() => undefined);
-  await writeAuditLog(supabase, {
+  await writeAuditLog(user.id, {
     eventType: "finance.import.previewed",
     metadata: { source, rowCount: parsed.length, uniqueCount: unique.length },
   }).catch(() => undefined);
@@ -80,7 +80,7 @@ export async function previewTextImport(
   const supabase = await createSupabaseServerClient();
   let reservation;
   try {
-    reservation = await reserveUsage(supabase, "import_preview", config.limits.importPerHour, "local", "local-parser");
+    reservation = await reserveUsage(user.id, "import_preview", config.limits.importPerHour, "local", "local-parser");
   } catch {
     return { rows: [], unique: [], duplicates: [], total: 0, error: "Import controls are not ready. Apply the platform readiness migration." };
   }
@@ -101,11 +101,11 @@ export async function previewTextImport(
   );
 
   const { unique, duplicates } = dedupeRows(parsed, existingFingerprints, rowFingerprint);
-  await finalizeUsage(supabase, {
+  await finalizeUsage(user.id, {
     eventId: reservation.eventId, status: "succeeded", provider: "local",
     metadata: { source, rowCount: parsed.length },
   }).catch(() => undefined);
-  await writeAuditLog(supabase, {
+  await writeAuditLog(user.id, {
     eventType: "finance.import.previewed",
     metadata: { source, rowCount: parsed.length, uniqueCount: unique.length },
   }).catch(() => undefined);
@@ -131,7 +131,7 @@ export async function confirmImport(rows: unknown[], source: "csv" | "xlsx" | "p
 
   let reservation;
   try {
-    reservation = await reserveUsage(supabase, "import_confirm", config.limits.importPerHour, "local", "local-importer");
+    reservation = await reserveUsage(user.id, "import_confirm", config.limits.importPerHour, "local", "local-importer");
   } catch {
     return { ok: false, error: "Import controls are not ready. Apply the platform readiness migration." };
   }
@@ -199,7 +199,7 @@ export async function confirmImport(rows: unknown[], source: "csv" | "xlsx" | "p
   if (payload.length > 0) {
     const { error } = await supabase.from("transactions").insert(payload);
     if (error) {
-      await finalizeUsage(supabase, {
+      await finalizeUsage(user.id, {
         eventId: reservation.eventId, status: "failed", provider: "local",
         metadata: { source, rowCount: parsed.length, reason: "transaction_insert_failed" },
       }).catch(() => undefined);
@@ -215,11 +215,11 @@ export async function confirmImport(rows: unknown[], source: "csv" | "xlsx" | "p
       .eq("user_id", user.id);
   }
 
-  await finalizeUsage(supabase, {
+  await finalizeUsage(user.id, {
     eventId: reservation.eventId, status: "succeeded", provider: "local",
     metadata: { source, rowCount: parsed.length, insertedCount: payload.length, duplicateCount: duplicates.length },
   }).catch(() => undefined);
-  await writeAuditLog(supabase, {
+  await writeAuditLog(user.id, {
     eventType: "finance.import.confirmed",
     metadata: { source, rowCount: parsed.length, insertedCount: payload.length, duplicateCount: duplicates.length },
   }).catch(() => undefined);
