@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   let reservation;
   try {
     reservation = await reserveUsage(
-      supabase,
+      user.id,
       "assistant",
       config.limits.aiPerHour,
       isSarvamConfigured() ? "sarvam" : "local",
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     const dataset = await getFinanceDatasetWith(supabase, user.id, ALL_TIME_START, ALL_TIME_END);
     response = await runAgent(question, dataset, history);
   } catch {
-    await finalizeUsage(supabase, {
+    await finalizeUsage(user.id, {
       eventId: reservation.eventId,
       status: "failed",
       provider: isSarvamConfigured() ? "sarvam" : "local",
@@ -90,7 +90,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "The assistant could not complete this request." }, { status: 502 });
   }
 
-  const usageTracked = await finalizeUsage(supabase, {
+  const usageTracked = await finalizeUsage(user.id, {
     eventId: reservation.eventId,
     inputTokens: response.usage?.inputTokens ?? 0,
     outputTokens: response.usage?.outputTokens ?? 0,
@@ -100,7 +100,7 @@ export async function POST(request: Request) {
     model: response.model ?? (response.mode === "sarvam" ? config.sarvam.chatModel : "local"),
   }).then(() => true).catch(() => false);
 
-  await writeAuditLog(supabase, {
+  await writeAuditLog(user.id, {
     eventType: "ai.assistant.requested",
     resourceType: "ai_conversation",
     resourceId: conversationId,
