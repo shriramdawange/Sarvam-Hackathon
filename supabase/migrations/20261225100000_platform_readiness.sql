@@ -65,11 +65,11 @@ declare
   v_event_id uuid;
   v_reset_at timestamptz;
 begin
-  if auth.role() <> 'service_role' then
+  if coalesce(auth.role(), '') <> 'service_role' then
     raise exception 'Server role required';
   end if;
   if v_user_id is null then raise exception 'User ID required'; end if;
-  if p_action not in ('assistant', 'document_extract', 'speech_to_text', 'text_to_speech', 'import_preview', 'import_confirm') then
+  if p_action is null or p_action not in ('assistant', 'document_extract', 'speech_to_text', 'text_to_speech', 'import_preview', 'import_confirm') then
     raise exception 'Unsupported usage action';
   end if;
   v_max_limit := case
@@ -166,7 +166,7 @@ grant execute on function public.finalize_ai_usage(uuid, uuid, integer, integer,
 
 create table if not exists public.platform_audit_logs (
   id uuid primary key default gen_random_uuid(),
-  actor_user_id uuid not null references auth.users (id) on delete restrict,
+  actor_user_id uuid references auth.users (id) on delete set null,
   target_user_id uuid references auth.users (id) on delete set null,
   event_type text not null check (char_length(event_type) between 1 and 100),
   resource_type text,
