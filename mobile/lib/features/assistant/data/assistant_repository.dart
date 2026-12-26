@@ -8,15 +8,11 @@ class AssistantReply {
   const AssistantReply({
     required this.conversationId,
     required this.answer,
-    required this.engine,
     required this.pendingActions,
   });
 
   final String conversationId;
   final String answer;
-
-  /// "sarvam" when the Sarvam model answered, "local" for the offline engine.
-  final String engine;
 
   /// Write actions the model proposed. They are never executed from the app. Approve them on the web.
   final List<String> pendingActions;
@@ -41,7 +37,6 @@ class AssistantRepository {
       return AssistantReply(
         conversationId: data['conversationId'] as String? ?? conversationId ?? '',
         answer: data['answer'] as String? ?? 'No answer was returned.',
-        engine: data['mode'] as String? ?? 'local',
         pendingActions: pending is List
             ? pending
                 .map((e) => e is Map ? _describe((e['name'] ?? 'action').toString()) : e.toString())
