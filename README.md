@@ -1,209 +1,385 @@
-# DARK — Personal Financial Intelligence
+<div align="center">
 
-**Understand your money. Decide smarter. Live better.**
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:171411,45:8B451F,100:EF8A52&height=230&section=header&text=DARK&fontSize=76&fontColor=FFFFFF&animation=fadeIn&fontAlignY=36&desc=YOUR%20MONEY%2C%20MADE%20CLEAR.&descAlignY=62&descSize=19" width="100%" alt="DARK — Your money, made clear" />
 
-DARK is a personal finance intelligence platform for everyday financial life. It brings recorded income, expenses, accounts, borrowing, lending, EMIs, recurring payments, budgets and savings goals together, then helps users understand those records through financial calculations and a Sarvam-powered AI companion.
+<br/>
 
-## Applications
+[![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=nextdotjs)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
+[![Flutter](https://img.shields.io/badge/Mobile-Flutter-02569B?style=for-the-badge&logo=flutter)](https://flutter.dev/)
+[![Supabase](https://img.shields.io/badge/Data-Supabase-3FCF8E?style=for-the-badge&logo=supabase)](https://supabase.com/)
+[![Sarvam AI](https://img.shields.io/badge/AI-Sarvam-FF8B55?style=for-the-badge)](https://www.sarvam.ai/)
 
-- **Web:** Next.js App Router, TypeScript, Tailwind CSS, Recharts.
-- **Mobile:** Flutter application in `mobile/`, sharing the same Supabase project and financial data.
-- **Backend:** Supabase PostgreSQL, Auth, Row Level Security and Realtime.
-- **AI:** Sarvam AI, called only from server-side modules.
+<br/>
 
-## Product principles
+### Understand your money. Decide smarter. Live better.
 
-1. **Supabase is the financial source of truth.** Dashboard metrics and AI tool results derive from stored user records.
-2. **One financial calculation engine.** `src/lib/finance.ts` owns financial classification and calculations. The UI and assistant use the same logic.
-3. **Financial rules are encoded in software.**
-   - Borrowed money is not income.
-   - Lending is a receivable, not ordinary spending.
-   - Internal transfers do not increase income or expenses.
-   - Refunds are recoveries, not new earnings.
-   - Loan principal servicing is separated from consumption spending.
-4. **Safe by default.** Every user-owned table is protected with RLS; secrets remain server-side.
-5. **No silent financial access.** No bank scraping, no silent SMS/inbox reading and no requests for passwords, OTPs or UPI PINs.
-6. **AI supports decisions, not regulated advice.** Calculations are deterministic; the model explains results and can propose actions for user approval.
+**DARK is a personal financial intelligence platform that brings income, expenses, accounts, borrowing, lending, EMIs, budgets and savings goals into one clear picture—then helps you understand your finances with explainable calculations and an AI companion.**
 
-For a reproducible hackathon walkthrough, evidence rubric and metrics checklist, see the [DARK hackathon scorecard](docs/SARVAM_HACKATHON_SCORECARD.md).
+<br/>
 
-## Sarvam integrations
+[**Explore the product ↓**](#-what-is-dark) &nbsp; · &nbsp;
+[**Architecture**](#-how-dark-works) &nbsp; · &nbsp;
+[**Run locally**](#-run-dark-locally) &nbsp; · &nbsp;
+[**Hackathon scorecard**](docs/SARVAM_HACKATHON_SCORECARD.md)
 
-DARK uses Sarvam for financial reasoning, Indian-language voice, document extraction, multilingual content and assisted review. See the [Sarvam integration map](docs/SARVAM_INTEGRATIONS.md) for actual routes, model names, privacy notes and validation steps.
+<br/>
 
-- **Already in app:** Sarvam 105B, Token Factory (GLM-5.3 and EmbeddingGemma 2), Prism, Saaras, Bulbul, Dictate, Mayura/Translate, Document AI and Content Studio.
-- **Provisioning still required:** Voice Agents needs a configured and committed Sarvam agent plus the browser SDK/WebSocket integration; see [docs/SARVAM_VOICE_AGENT_BLUEPRINT.md](docs/SARVAM_VOICE_AGENT_BLUEPRINT.md). Cowork is a separate Sarvam workspace product; its DARK Finance Ops Copilot blueprint is in [docs/SARVAM_COWORK_AGENT.md](docs/SARVAM_COWORK_AGENT.md).
+<sub>Built for everyday financial clarity • INR-first • English, Hindi and Marathi workflows</sub>
 
-Do not describe Voice Agents or Cowork as live in-app integrations until their setup and end-to-end tests are complete. Sarvam calls are server-side; review user consent and data handling before sending statements, audio, media or prompts to the provider.
+</div>
 
-## DARK experience
+---
 
-The authenticated app uses a reference-led warm fintech design:
+## ✦ What is DARK?
 
-- Warm light-gray canvas and rounded white surfaces.
-- Orange emphasis for key earnings and positive action.
-- Charcoal/ink for strong contrast and spending metrics.
-- Compact vertical icon rail with horizontal pill navigation.
-- Responsive mobile bottom navigation.
-- Shared financial pages for activity, accounts, loans, EMIs, budgets, goals, reports and AI coaching.
-- Dark mode retains the same semantic palette.
+Money is usually scattered across bank messages, spreadsheets, notes, loan reminders and mental calculations. DARK brings those records into one structured workspace.
 
-The overview dashboard displays actual records: recorded balance, income, spending, cash flow, account summaries, transactions, category analysis, goal progress, upcoming commitments and AI insights.
+It is designed around a simple idea:
 
-**Safe-to-Spend is a planning estimate, not a live bank balance or guarantee of affordability.** It must state its inputs and data limitations and should be checked against current account information and upcoming obligations.
+> **The numbers should be calculated by reliable software. AI should help people understand them—not invent them.**
 
-## Feature map
+DARK combines a shared financial ledger, a deterministic finance engine, a responsive web experience, a Flutter companion and optional AI capabilities for explanation, voice, document reading and multilingual workflows.
 
-| Module | Route | Purpose |
-| --- | --- | --- |
-| Financial overview | `/overview` | Balances, cash flow, income, spending, insights and goals |
-| Transactions | `/transactions` | Searchable financial ledger and transaction entry |
-| Income | `/income` | Income by source and period |
-| Expenses | `/expenses` | Expense categories and trends |
-| Loans & lending | `/loans` | Borrowed and lent money, repayments and balances |
-| EMIs & bills | `/emis` | Recurring obligations and due dates |
-| Budgets | `/budgets` | Spending limits and budget utilization |
-| Goals | `/goals` | Savings targets and contributions |
-| Analytics | `/analytics` | Trends and financial summaries |
-| AI companion | `/assistant` | Sarvam-powered financial Q&A and action proposals |
-| Financial literacy | `/literacy` | Practical money education |
-| Settings | `/settings` | Profile, accounts, consent, export and privacy |
+## ✨ The experience
 
-## Technical stack
+<table>
+<tr>
+<td width="50%" valign="top">
 
-### Web
-- Next.js App Router
-- React 19
-- TypeScript
-- Tailwind CSS
-- Recharts
-- Lucide React
+### 💰 One financial picture
+Income, expenses, account balances, borrowing, lending, EMIs and recurring commitments in a unified view.
 
-### Mobile
-- Flutter
-- Dart
-- Riverpod
-- go_router
-- Supabase Flutter SDK
+### 📊 Clear financial insights
+Cash flow, spending patterns, category analysis, savings progress and upcoming obligations.
 
-### Backend and data
-- Supabase PostgreSQL
-- Supabase Auth
-- Row Level Security
-- Supabase Storage and Realtime
-- Next.js Route Handlers and server actions
-- Zod validation
+### 🎯 Budgets and goals
+Set limits, track contributions, understand progress and see what remains to reach a target.
 
-### AI
-- Sarvam chat/reasoning model
-- Saaras speech-to-text
-- Bulbul text-to-speech
-- Mayura translation
-- Sarvam Vision for supported document understanding
+</td>
+<td width="50%" valign="top">
 
-Model identifiers and request details are configurable. Verify them against the current Sarvam API documentation before production deployment.
+### 🤝 AI financial companion
+Ask questions about your recorded financial activity. Get explanations grounded in the data available in your account.
 
-## AI execution model
+### 🎙️ Voice and languages
+Use speech input, spoken responses, voice-note cleanup and translation workflows.
+
+### 📄 Document and content tools
+Preview statement imports, extract text from supported documents and create multilingual media workflows.
+
+</td>
+</tr>
+</table>
+
+## 🧭 Product modules
+
+| Module | What it helps with | Web route |
+| :--- | :--- | :--- |
+| **Financial overview** | Balances, cash flow, income, expenses, goals and upcoming commitments | `/overview` |
+| **Transactions** | Search, filter, create and review financial activity | `/transactions` |
+| **Income & expenses** | Understand money received and money spent | `/income` · `/expenses` |
+| **Loans & lending** | Track borrowed money, money lent, repayments and outstanding amounts | `/loans` |
+| **EMIs & bills** | Review recurring obligations and due dates | `/emis` |
+| **Budgets** | Set spending limits and monitor utilization | `/budgets` |
+| **Savings goals** | Set targets and track contributions | `/goals` |
+| **Analytics** | Explore trends and financial summaries | `/analytics` |
+| **AI companion** | Ask questions and review proposed actions | `/assistant` |
+| **Financial literacy** | Learn practical money concepts | `/literacy` |
+| **Settings & privacy** | Manage profile, consent, exports and preferences | `/settings` |
+
+## 🧠 What makes the finance engine different?
+
+DARK does not treat every movement of money as income or spending. Its calculation layer encodes important financial distinctions:
+
+| Financial event | How DARK treats it |
+| :--- | :--- |
+| Salary or other earned income | Income |
+| Ordinary purchase or bill | Expense |
+| Money borrowed | Liability—not earned income |
+| Money lent to someone | Receivable—not ordinary spending |
+| Transfer between your own accounts | Transfer—not new income or expense |
+| Refund | Recovery—not new earnings |
+| Loan principal repayment | Liability servicing, separated from consumption spending |
+
+**Safe-to-Spend is a planning estimate.** It is not a live bank balance, a guarantee of affordability or a substitute for checking current balances and upcoming obligations.
+
+## 🏗️ How DARK works
+
+The platform separates user experience, authenticated data access, deterministic financial calculations and AI explanation.
+
+```mermaid
+flowchart TB
+    U["👤 User"]
+    subgraph CLIENTS["DARK applications"]
+      W["🌐 Web app<br/>Next.js · React"]
+      M["📱 Mobile app<br/>Flutter · Riverpod"]
+    end
+    subgraph SERVER["Application services"]
+      A["Authenticated server actions<br/>and API routes"]
+      F["Financial calculation engine<br/>classification · totals · insights"]
+      AI["AI orchestration<br/>authorized tools · approval gates"]
+    end
+    DB[("Financial data<br/>PostgreSQL · Auth · RLS")]
+    S["Sarvam AI services<br/>reasoning · voice · documents · translation"]
+    U --> W
+    U --> M
+    W --> A
+    M --> A
+    A --> F
+    A <--> DB
+    AI --> F
+    AI <--> S
+    A --> AI
+```
+
+### AI execution flow
 
 ```text
 User question
-    ↓
-Intent and context understanding
-    ↓
-Authorized financial tools
-    ↓
-Deterministic finance engine
-    ↓
-Structured results
-    ↓
-Sarvam explanation
-    ↓
-Recommendation or proposed action
-    ↓
-User approval for consequential writes
+     │
+     ▼
+Understand intent and relevant context
+     │
+     ▼
+Call only authorized financial tools
+     │
+     ▼
+Run deterministic finance calculations
+     │
+     ▼
+Return structured results to the assistant
+     │
+     ▼
+Explain the result in clear language
+     │
+     ▼
+Propose an action, when appropriate
+     │
+     ▼
+User approval before consequential changes
 ```
 
-The AI cannot run unrestricted SQL, access arbitrary user records or execute financial actions without authorization.
+The assistant is not given unrestricted SQL access. It should only work with the signed-in user's authorized records and the tools exposed by the application.
 
-## Data ingestion
+## 🇮🇳 Sarvam AI integration map
 
-MVP supported methods:
+Sarvam capabilities are used where they add value to a real financial workflow—not just as disconnected API demonstrations.
+
+| Capability | DARK experience | Implementation status |
+| :--- | :--- | :--- |
+| **Sarvam 105B** | Main financial assistant and explanation | Implemented in app |
+| **Token Factory** | Independent second opinion | Implemented in app |
+| **EmbeddingGemma 2** | Semantic ranking of text supplied to the search request | Implemented in app |
+| **Sarvam Prism** | Review prioritization and missing-detail checks | Implemented in app |
+| **Saaras** | Speech-to-text for voice questions | Existing app integration |
+| **Bulbul** | Spoken assistant responses | Existing app integration |
+| **Dictate** | Clean voice-note draft for user review | Implemented in app |
+| **Mayura / Translate** | Translation workflows | Implemented in app |
+| **Document AI** | Asynchronous extraction from supported documents | Implemented in app |
+| **Content Studio** | Media dubbing workflow and export-status polling | Implemented in code; live provider validation required |
+| **Voice Agents** | Dedicated real-time voice assistant | **Not live in app yet** |
+| **Cowork** | Human-reviewed finance operations workspace | **Workspace blueprint only** |
+
+<sub>“Implemented in app” describes the code path, not proof of live provider credentials, production availability or end-to-end validation. Voice Agents and Cowork are deliberately not presented as live application features.</sub>
+
+For endpoints, provider details, data handling and the validation checklist, see [the detailed integration map](docs/SARVAM_INTEGRATIONS.md).
+
+## 🔐 Privacy, safety and user control
+
+Financial data deserves a higher standard of care.
+
+- **Account isolation:** User-owned records are protected by database access policies and authenticated sessions.
+- **Server-side secrets:** Provider and privileged credentials belong only in private server environments—not browser bundles or mobile builds.
+- **No silent access:** DARK does not silently read SMS, email, bank apps or other personal accounts.
+- **No payment execution:** DARK does not initiate transfers, payments or banking actions.
+- **User-reviewed imports:** Imported rows are previewed and deduplicated before confirmation.
+- **Human approval:** Consequential AI-proposed changes require explicit user approval.
+- **Permission-based media:** Upload or process only documents, audio and media that you are authorized to share.
+- **Responsible guidance:** DARK is educational financial software, not regulated investment, lending or credit advice.
+
+## 📥 Data you can bring in
+
+Current workflows include:
+
 - Manual transaction entry.
-- CSV and XLSX statements.
-- User-provided transaction message text.
+- CSV and Excel statement imports.
+- User-provided transaction-message text.
 - User-provided email content.
+- Supported PDF, PNG and JPEG document extraction.
+- Voice input and voice-note drafts.
 
-Future data integrations must use supported, consent-based mechanisms. Direct access to Google Pay, PhonePe or bank applications must not be assumed. Any Account Aggregator integration must use an eligible regulated partner and follow applicable rules.
+Imports are not treated as verified bank connections. Direct access to Google Pay, PhonePe or bank applications must not be assumed.
 
-## Production readiness
+## 🧰 Technology
 
-See [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) for the code-level usage ledger, rate limits, admin access model, security notes and future rollout checklist. The migration described there is source code only and must be applied separately in an isolated, approved environment.
+<div align="center">
 
-## Getting started
+| Layer | Technologies |
+| :--- | :--- |
+| **Web** | Next.js App Router · React 19 · TypeScript · Tailwind CSS |
+| **Mobile** | Flutter · Dart · Riverpod · go_router |
+| **Data & identity** | Supabase PostgreSQL · Auth · Row Level Security · Realtime |
+| **Server** | Next.js Route Handlers · Server Actions · Zod |
+| **Visualization** | Recharts · Lucide |
+| **AI** | Sarvam reasoning · Saaras · Bulbul · Mayura · Document AI · Prism · Token Factory |
 
-Requirements: Node.js 22+, npm 10+ and a Supabase project.
+</div>
+
+## 📂 Repository map
+
+```text
+Sarvam-Hackathon/
+├── src/
+│   ├── app/                     # Web pages, auth and API routes
+│   │   ├── (app)/               # Authenticated product workspace
+│   │   ├── (auth)/              # Sign-in and account flows
+│   │   └── api/                 # Server-side API endpoints
+│   ├── components/              # Product UI, charts, forms and assistant
+│   ├── lib/
+│   │   ├── actions/             # Authenticated server actions
+│   │   ├── agent/               # Assistant orchestration and tools
+│   │   ├── imports/             # Statement parsing and deduplication
+│   │   ├── sarvam/              # Server-side provider client
+│   │   ├── supabase/            # Data and auth clients
+│   │   └── finance.ts           # Deterministic finance engine
+│   └── types/                   # Domain types
+├── mobile/
+│   └── lib/                     # Flutter application
+├── supabase/
+│   └── migrations/              # Versioned database schema and policies
+├── docs/
+│   ├── SARVAM_INTEGRATIONS.md
+│   ├── SARVAM_HACKATHON_SCORECARD.md
+│   ├── SARVAM_VOICE_AGENT_BLUEPRINT.md
+│   ├── SARVAM_COWORK_AGENT.md
+│   └── PRODUCTION_READINESS.md
+├── tests/                       # Focused regression and security tests
+├── .github/workflows/           # CI and CodeQL
+└── README.md
+```
+
+## 🚀 Run DARK locally
+
+### Requirements
+
+- Node.js **22 or later**
+- npm
+- A Supabase project for authenticated data and application workflows
+- Flutter SDK only when running the mobile companion
+
+### 1. Get the code
 
 ```bash
+git clone https://github.com/shriramdawange/Sarvam-Hackathon.git
+cd Sarvam-Hackathon
 npm install
+```
+
+### 2. Configure a private local environment
+
+```bash
 cp .env.example .env.local
 ```
 
-Configure the environment variables listed in `.env.example`, then apply the Supabase migrations:
+Fill in the required values in your private `.env.local` file. The exact variables and feature-specific settings are documented in [.env.example](.env.example).
 
-```bash
-supabase link --project-ref <your-project-ref>
-supabase db push
-```
+Never commit this file. Never put a service-role key, provider secret or other privileged credential in a client-side variable.
 
-Run locally:
+### 3. Database setup is a separate operator step
+
+DARK requires a compatible database schema and access policies. Review the versioned files under `supabase/migrations/` and apply them only to a project you own or are explicitly authorized to manage, using your normal database change process.
+
+**This README does not link, modify or apply a database migration automatically.** The platform-readiness migration is code in the repository; it has not been applied to a live project as part of this code-only work.
+
+### 4. Start the web application
 
 ```bash
 npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### 5. Run the engineering checks
+
+```bash
 npm run typecheck
 npm run lint
 npm run test
 npm run build
 ```
 
-## Environment and secrets
+### 6. Run the Flutter companion
 
-- `NEXT_PUBLIC_SUPABASE_URL`: public Supabase project URL.
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: public publishable key.
-- `SARVAM_API_KEY`: server-only Sarvam API key.
-- `NEXT_PUBLIC_APP_URL`: deployed app URL.
-
-Never commit `.env.local`, service-role keys, Sarvam secrets, bank credentials, OTPs or UPI PINs.
-
-## Repository layout
-
-```text
-src/
-  app/                 Next.js routes and API endpoints
-  components/          Shared shell, dashboard, forms, charts and UI
-  lib/
-    actions/           Authenticated server actions
-    agent/             Tool registry and agent loop
-    finance.ts         Deterministic financial calculation engine
-    imports/           CSV/XLSX/text import parsing
-    sarvam/            Server-side Sarvam client
-    supabase/          Browser/server Supabase clients
-  types/               Financial domain types
-supabase/
-  migrations/          Database schema and RLS policies
-mobile/                 Flutter companion
+```bash
+cd mobile
+flutter pub get
+flutter analyze
+flutter test
+flutter run
 ```
 
-## Engineering rules
+Configure the mobile app's public client values and API origin using the build-time configuration documented in [mobile/README.md](mobile/README.md). Do not put server secrets in Flutter configuration.
 
-- Preserve one shared financial ledger for web and Flutter.
-- Reuse existing finance engine functions.
-- Never put secret keys in client components.
-- Keep RLS enabled and test cross-user isolation.
-- Keep amounts in safe integer minor units or appropriate decimal representations.
-- Preview imports and handle duplicates before writing.
-- Make the source and confidence of financial data visible.
-- Do not present estimates as verified account information.
+## ⚙️ Environment variables
+
+The repository provides [.env.example](.env.example) as the canonical variable list. Main configuration categories include:
+
+| Category | Purpose |
+| :--- | :--- |
+| Public application URL | Auth callbacks and canonical links |
+| Public database client values | Browser/mobile client connection |
+| Server-only database credential | Privileged server-side usage metering and audit operations |
+| Server-only AI provider credential | Sarvam API calls |
+| Application signing secret | User-bound, time-limited media-status tokens |
+| Rate-limit settings | Per-user usage and request caps |
+
+Keep all private values in the relevant local or hosted secret manager. Do not paste secrets into issues, pull requests, screenshots or README files.
+
+## 🧪 Quality, evidence and readiness
+
+DARK has unit coverage for financial classification, security-sensitive token handling, media signatures and related application behavior. CI workflows cover type checking, linting, tests, production build and CodeQL analysis.
+
+Use the [DARK Hackathon Scorecard](docs/SARVAM_HACKATHON_SCORECARD.md) for a reproducible 5–6 minute demo, evaluation dimensions, metrics and pre-demo checklist.
+
+Read the [Production Readiness Notes](docs/PRODUCTION_READINESS.md) before any release. They document current implementation controls and unresolved release blockers. A successful CI run does not by itself prove production safety, live provider availability or deployment readiness.
+
+## 🗺️ Roadmap
+
+- [x] Unified personal-finance data model and core product modules.
+- [x] Deterministic finance calculations shared by dashboard and assistant tools.
+- [x] Web product and Flutter companion foundations.
+- [x] Sarvam assistant, voice, translation, document and content workflows in code.
+- [x] Usage metering, audit controls and additional security hardening in code.
+- [ ] Complete isolated database migration, RLS and cross-user authorization tests.
+- [ ] Validate every provider integration against the actual authorized Sarvam account.
+- [ ] Complete Voice Agents SDK and secure real-time voice path.
+- [ ] Provision and evaluate the separate Cowork workspace agent.
+- [ ] Remediate all outstanding dependency advisories and re-run the full test suite.
+- [ ] Complete Flutter analysis, automated tests and release-build verification.
+- [ ] Complete accessibility, visual regression and end-to-end testing.
+- [ ] Establish approved production infrastructure, monitoring, backups and deployment controls.
+
+## 📚 Project documentation
+
+| Document | What it contains |
+| :--- | :--- |
+| [Sarvam integration map](docs/SARVAM_INTEGRATIONS.md) | Product-by-product status, routes and validation |
+| [Hackathon scorecard](docs/SARVAM_HACKATHON_SCORECARD.md) | Demo story, internal rubric and evidence metrics |
+| [Voice Agents blueprint](docs/SARVAM_VOICE_AGENT_BLUEPRINT.md) | Planned agent and secure connection design |
+| [Cowork blueprint](docs/SARVAM_COWORK_AGENT.md) | Finance Ops Copilot workspace plan |
+| [Production readiness](docs/PRODUCTION_READINESS.md) | Security controls, release blockers and operator checklist |
+| [Mobile app guide](mobile/README.md) | Flutter setup and app architecture |
 
 ---
 
-**DARK — Your money, made clear.**
+<div align="center">
+
+### DARK
+
+**Your money. Your decisions. More clarity.**
+
+<sub>Built with care for people who deserve to understand every rupee.</sub>
+
+</div>
