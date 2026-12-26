@@ -11,6 +11,18 @@ function redirectUrl(path: string) {
   return `${base}${path}`;
 }
 
+function safeAuthErrorMessage(raw: string, fallback: string): string {
+  const message = raw.toLowerCase();
+  if (message.includes("invalid login credentials")) return "Email or password is incorrect.";
+  if (message.includes("email not confirmed")) return "Confirm your email first, then sign in.";
+  if (message.includes("already registered")) return "An account with this email already exists.";
+  if (message.includes("password")) return "Choose a stronger password and try again.";
+  if (message.includes("rate limit") || message.includes("too many requests")) {
+    return "Too many attempts. Please wait a moment and try again.";
+  }
+  return fallback;
+}
+
 export async function signUpWithEmail(prevState: unknown, formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
