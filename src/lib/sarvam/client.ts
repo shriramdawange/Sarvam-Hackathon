@@ -239,7 +239,13 @@ interface EmbeddingResponse {
   usage?: { prompt_tokens?: number; total_tokens?: number };
 }
 
-export async function createEmbeddings(texts: string[]): Promise<number[][]> {
+export interface EmbeddingResult {
+  vectors: number[][];
+  model: string;
+  inputTokens: number;
+}
+
+export async function createEmbeddings(texts: string[]): Promise<EmbeddingResult> {
   if (texts.length === 0 || texts.length > 64) {
     throw new SarvamError("Embedding requests must contain between 1 and 64 texts");
   }
@@ -257,7 +263,7 @@ export async function createEmbeddings(texts: string[]): Promise<number[][]> {
   if (vectors.length !== input.length || vectors.some((vector) => vector.length === 0)) {
     throw new SarvamError("EmbeddingGemma returned an incomplete vector response");
   }
-  return vectors;
+  return { vectors, model: result.model ?? "embeddinggemma-2", inputTokens: safeTokenCount(result.usage?.prompt_tokens) };
 }
 
 /* -------------------------------------------------------------------------- */
