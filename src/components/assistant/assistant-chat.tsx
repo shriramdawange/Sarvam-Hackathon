@@ -222,6 +222,7 @@ export function AssistantChat({
       const missing = data.answers?.missing_details;
       toast({
         title: `Prism: ${String(review?.choice ?? "review unavailable").replace(/_/g, " ")}`,
+        variant: "info",
         description: `Confidence ${typeof review?.confidence === "number" ? `${Math.round(review.confidence * 100)}%` : "not supplied"} · Missing details probability ${typeof missing?.noul === "number" ? `${Math.round(missing.noul * 100)}%` : "not supplied"}`,
       });
     } catch (err) {
