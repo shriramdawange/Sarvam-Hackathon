@@ -74,9 +74,3 @@ export function isSarvamConfigured(): boolean {
   return Boolean(config.sarvam.apiKey);
 }
 
-export function missingPublicEnv(): string[] {
-  const missing: string[] = [];
-  if (!config.supabase.url) missing.push("NEXT_PUBLIC_SUPABASE_URL");
-  if (!config.supabase.publishableKey) missing.push("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
-  return missing;
-}
