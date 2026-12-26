@@ -40,7 +40,7 @@ export function ContentStudio() {
   React.useEffect(() => {
     if (!statusToken) return;
     let cancelled = false;
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const poll = async () => {
       try {
         const response = await fetch("/api/content-studio/dubbing/status", {
@@ -62,7 +62,7 @@ export function ContentStudio() {
     void poll();
     return () => {
       cancelled = true;
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
     };
   }, [statusToken]);
 
