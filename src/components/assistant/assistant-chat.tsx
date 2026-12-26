@@ -196,7 +196,7 @@ export function AssistantChat({
       setMessages((items) => [...items, {
         id: `token-factory-${Date.now()}`,
         role: "assistant",
-        content: `**Token Factory second opinion (${data.model})**\n\n${data.answer}`,
+        content: `**Second opinion**\n\n${data.answer}`,
       }]);
       setInput("");
     } catch (err) {
