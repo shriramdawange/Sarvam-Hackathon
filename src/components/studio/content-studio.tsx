@@ -203,7 +203,7 @@ export function ContentStudio() {
       <Card className="space-y-4 p-5 sm:p-6">
         <div>
           <h2 className="font-semibold">Job status</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Jobs are processed asynchronously by Sarvam.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Your media is processed in the background.</p>
         </div>
         {!jobId ? (
           <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
