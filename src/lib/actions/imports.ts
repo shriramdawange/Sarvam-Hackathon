@@ -36,7 +36,7 @@ export async function previewImportRows(
   try {
     reservation = await reserveUsage(user.id, "import_preview", config.limits.importPerHour, "local", "local-parser");
   } catch {
-    return { rows: [], unique: [], duplicates: [], total: 0, error: "Import controls are not ready. Apply the platform readiness migration." };
+    return { rows: [], unique: [], duplicates: [], total: 0, error: "Import is temporarily unavailable. Please try again shortly." };
   }
   if (!reservation.allowed || !reservation.eventId) {
     return { rows: [], unique: [], duplicates: [], total: 0, error: "Hourly import preview limit reached. Please try again later." };
@@ -82,7 +82,7 @@ export async function previewTextImport(
   try {
     reservation = await reserveUsage(user.id, "import_preview", config.limits.importPerHour, "local", "local-parser");
   } catch {
-    return { rows: [], unique: [], duplicates: [], total: 0, error: "Import controls are not ready. Apply the platform readiness migration." };
+    return { rows: [], unique: [], duplicates: [], total: 0, error: "Import is temporarily unavailable. Please try again shortly." };
   }
   if (!reservation.allowed || !reservation.eventId) {
     return { rows: [], unique: [], duplicates: [], total: 0, error: "Hourly import preview limit reached. Please try again later." };
@@ -133,7 +133,7 @@ export async function confirmImport(rows: unknown[], source: "csv" | "xlsx" | "p
   try {
     reservation = await reserveUsage(user.id, "import_confirm", config.limits.importPerHour, "local", "local-importer");
   } catch {
-    return { ok: false, error: "Import controls are not ready. Apply the platform readiness migration." };
+    return { ok: false, error: "Import is temporarily unavailable. Please try again shortly." };
   }
   if (!reservation.allowed || !reservation.eventId) {
     return { ok: false, error: "Hourly import confirmation limit reached. Please try again later." };
@@ -203,7 +203,7 @@ export async function confirmImport(rows: unknown[], source: "csv" | "xlsx" | "p
         eventId: reservation.eventId, status: "failed", provider: "local",
         metadata: { source, rowCount: parsed.length, reason: "transaction_insert_failed" },
       }).catch(() => undefined);
-      return { ok: false, error: error.message };
+      return { ok: false, error: "Could not import your transactions. Please check the file and try again." };
     }
   }
 
@@ -239,7 +239,7 @@ export async function exportTransactions(): Promise<
     .eq("user_id", user.id)
     .order("transaction_date", { ascending: false });
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not prepare your export. Please try again." };
 
   const header = [
     "date",
@@ -295,7 +295,7 @@ export async function deleteAllUserData(): Promise<{ ok: boolean; error?: string
 
   for (const table of tables) {
     const { error } = await supabase.from(table).delete().eq("user_id", user.id);
-    if (error) return { ok: false, error: error.message };
+    if (error) return { ok: false, error: "Could not delete all of your data. Please try again." };
   }
   void config;
   return { ok: true };
