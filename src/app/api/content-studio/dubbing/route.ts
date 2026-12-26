@@ -19,8 +19,8 @@ export async function POST(request: Request) {
   if (!isSupabaseConfigured()) return notConfiguredResponse();
   const ctx = await getRequestContext(request);
   if (!ctx) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
-  if (!isSarvamConfigured()) return NextResponse.json({ error: "Content Studio is not configured." }, { status: 503 });
-  if (!isDubbingStatusSigningConfigured()) return NextResponse.json({ error: "DARK_SIGNING_SECRET is not configured. Content Studio status tokens are unavailable." }, { status: 503 });
+  if (!isSarvamConfigured()) return NextResponse.json({ error: "Media processing is temporarily unavailable. Please try again later." }, { status: 503 });
+  if (!isDubbingStatusSigningConfigured()) return NextResponse.json({ error: "Media processing is temporarily unavailable. Please try again later." }, { status: 503 });
 
   const declaredLength = Number(request.headers.get("content-length") ?? 0);
   if (declaredLength > 52 * 1024 * 1024) return NextResponse.json({ error: "Media upload exceeds the 50 MB limit." }, { status: 413 });
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   try {
     reservation = await reserveUsage(ctx.user.id, "content_studio_dubbing", config.limits.importPerHour, "sarvam", "content-studio-dubbing");
   } catch {
-    return NextResponse.json({ error: "Usage controls are not ready. Apply the platform readiness migration." }, { status: 503 });
+    return NextResponse.json({ error: "Media processing is temporarily unavailable. Please try again shortly." }, { status: 503 });
   }
   if (!reservation.allowed || !reservation.eventId) return NextResponse.json({ error: "Hourly dubbing limit reached." }, {
     status: 429, headers: { "Retry-After": String(reservation.retryAfterSeconds ?? 3600) },
@@ -92,6 +92,6 @@ export async function POST(request: Request) {
       eventId: reservation.eventId, status: "failed", provider: "sarvam",
       model: "content-studio-dubbing", latencyMs: Date.now() - startedAt,
     }).catch(() => undefined);
-    return NextResponse.json({ error: "Content Studio could not start this dubbing job." }, { status: 502 });
+    return NextResponse.json({ error: "Could not start media processing. Please try again." }, { status: 502 });
   }
 }
