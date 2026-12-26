@@ -27,7 +27,7 @@ DARK is a personal finance intelligence platform for everyday financial life. It
 
 ## Sarvam integrations
 
-DARK uses Sarvam for financial reasoning, Indian-language voice, document extraction, multilingual content and assisted review. See the verified [Sarvam integration matrix](docs/SARVAM_INTEGRATIONS.md) for actual routes, model names, privacy notes and validation steps.
+DARK uses Sarvam for financial reasoning, Indian-language voice, document extraction, multilingual content and assisted review. See the [Sarvam integration map](docs/SARVAM_INTEGRATIONS.md) for actual routes, model names, privacy notes and validation steps.
 
 - **Already in app:** Sarvam 105B, Token Factory (GLM-5.3 and EmbeddingGemma 2), Prism, Saaras, Bulbul, Dictate, Mayura/Translate, Document AI and Content Studio.
 - **Provisioning still required:** Voice Agents needs a configured and committed Sarvam agent plus the browser SDK/WebSocket integration; see [docs/SARVAM_VOICE_AGENT_BLUEPRINT.md](docs/SARVAM_VOICE_AGENT_BLUEPRINT.md). Cowork is a separate Sarvam workspace product; its DARK Finance Ops Copilot blueprint is in [docs/SARVAM_COWORK_AGENT.md](docs/SARVAM_COWORK_AGENT.md).
@@ -133,7 +133,11 @@ MVP supported methods:
 
 Future data integrations must use supported, consent-based mechanisms. Direct access to Google Pay, PhonePe or bank applications must not be assumed. Any Account Aggregator integration must use an eligible regulated partner and follow applicable rules.
 
-## Production readiness\n\nSee [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) for the code-level usage ledger, rate limits, admin access model, security notes and future rollout checklist. The migration described there is source code only and must be applied separately in an isolated, approved environment.\n\n## Getting started
+## Production readiness
+
+See [docs/PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md) for the code-level usage ledger, rate limits, admin access model, security notes and future rollout checklist. The migration described there is source code only and must be applied separately in an isolated, approved environment.
+
+## Getting started
 
 Requirements: Node.js 22+, npm 10+ and a Supabase project.
 
