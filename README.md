@@ -25,6 +25,15 @@ DARK is a personal finance intelligence platform for everyday financial life. It
 5. **No silent financial access.** No bank scraping, no silent SMS/inbox reading and no requests for passwords, OTPs or UPI PINs.
 6. **AI supports decisions, not regulated advice.** Calculations are deterministic; the model explains results and can propose actions for user approval.
 
+## Sarvam integrations
+
+DARK uses Sarvam for financial reasoning, Indian-language voice, document extraction, multilingual content and assisted review. See the verified [Sarvam integration matrix](docs/SARVAM_INTEGRATIONS.md) for actual routes, model names, privacy notes and validation steps.
+
+- **Already in app:** Sarvam 105B, Token Factory (GLM-5.3 and EmbeddingGemma 2), Prism, Saaras, Bulbul, Dictate, Mayura/Translate, Document AI and Content Studio.
+- **Provisioning still required:** Voice Agents needs a configured and committed Sarvam agent plus the browser SDK/WebSocket integration. Cowork is a separate Sarvam workspace product; its DARK Finance Ops Copilot blueprint is in [docs/SARVAM_COWORK_AGENT.md](docs/SARVAM_COWORK_AGENT.md).
+
+Do not describe Voice Agents or Cowork as live in-app integrations until their setup and end-to-end tests are complete. Sarvam calls are server-side; review user consent and data handling before sending statements, audio, media or prompts to the provider.
+
 ## DARK experience
 
 The authenticated app uses a reference-led warm fintech design:
