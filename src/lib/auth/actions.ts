@@ -34,7 +34,7 @@ export async function signUpWithEmail(prevState: unknown, formData: FormData) {
     },
   });
 
-  if (error) return { error: error.message } as const;
+  if (error) return { error: safeAuthErrorMessage(error.message, "We couldn’t create your account right now. Please try again.") } as const;
   if (data.user) {
     await writeAuditLog(data.user.id, { eventType: "auth.account.created" }).catch(() => undefined);
   }
@@ -51,7 +51,7 @@ export async function signInWithEmail(prevState: unknown, formData: FormData) {
 
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: error.message } as const;
+  if (error) return { error: safeAuthErrorMessage(error.message, "We couldn’t sign you in. Please check your details and try again.") } as const;
   if (data.user) {
     await writeAuditLog(data.user.id, { eventType: "auth.session.created" }).catch(() => undefined);
   }
@@ -77,7 +77,7 @@ export async function requestPasswordReset(prevState: unknown, formData: FormDat
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: redirectUrl("/reset-password-confirm"),
   });
-  if (error) return { error: error.message } as const;
+  if (error) return { error: safeAuthErrorMessage(error.message, "We couldn’t send a password reset email right now. Please try again later.") } as const;
   return { ok: true, message: "If the email is registered, a reset link is on its way." } as const;
 }
 
@@ -89,6 +89,6 @@ export async function confirmPasswordReset(prevState: unknown, formData: FormDat
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.updateUser({ password });
-  if (error) return { error: error.message } as const;
+  if (error) return { error: safeAuthErrorMessage(error.message, "We couldn’t update your password right now. Please try again.") } as const;
   redirect("/overview");
 }
