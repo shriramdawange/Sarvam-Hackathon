@@ -27,7 +27,7 @@ const differentiators = [
   {
     icon: <Sparkles className="h-5 w-5" />,
     title: "AI financial intelligence",
-    body: "Sarvam 105B reasons over your real records through deterministic backend tools. No invented numbers.",
+    body: "Understand your finances with clear answers based on the activity recorded in your account.",
   },
   {
     icon: <Target className="h-5 w-5" />,
@@ -47,7 +47,7 @@ const differentiators = [
   {
     icon: <ShieldCheck className="h-5 w-5" />,
     title: "Private by design",
-    body: "Row Level Security isolates every account. Keys never leave the server.",
+    body: "Your financial details are designed to stay private and separate to your account.",
   },
 ];
 
@@ -57,7 +57,7 @@ const modules = [
   ["Loans & Lending", "Borrowings and receivables with repayment history and dues."],
   ["EMIs & Bills", "Upcoming calendar, overdue indicators and monthly commitments."],
   ["Budgets & Goals", "Category limits, goal progress and required contributions."],
-  ["AI Companion", "Answers grounded in your data, with guarded write actions."],
+  ["AI Companion", "Get clear explanations and approve any changes before they are saved."],
 ];
 
 const sources = [
