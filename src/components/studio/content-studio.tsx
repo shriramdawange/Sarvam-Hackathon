@@ -58,7 +58,7 @@ export function ContentStudio() {
         const jobExports = Array.isArray(data.exports) ? data.exports as { status?: string }[] : [];
         const exportsSettled = jobExports.length > 0 && jobExports.every((item) => ["completed", "failed"].includes(String(item.status)));
         if (!terminalJob || (data.status === "completed" && !exportsSettled)) {
-          timer = setTimeout(poll, 5000);
+          timer = setTimeout(poll, 15000);
         }
       } catch (err) {
         if (!cancelled) setError((err as Error).message);
