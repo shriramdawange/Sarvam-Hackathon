@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   if (!isSupabaseConfigured()) return notConfiguredResponse();
   const ctx = await getRequestContext(request);
   if (!ctx) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
-  if (!isSarvamConfigured()) return NextResponse.json({ error: "Dictate is not configured." }, { status: 503 });
+  if (!isSarvamConfigured()) return NextResponse.json({ error: "Voice note processing is temporarily unavailable. Please try again later." }, { status: 503 });
 
   const form = await request.formData().catch(() => null);
   const file = form?.get("audio");
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   try {
     reservation = await reserveUsage(ctx.user.id, "dictate", config.limits.aiPerHour, "sarvam", "dictate-v1");
   } catch {
-    return NextResponse.json({ error: "Usage controls are not ready. Apply the platform readiness migration." }, { status: 503 });
+    return NextResponse.json({ error: "Voice note processing is temporarily unavailable. Please try again shortly." }, { status: 503 });
   }
   if (!reservation.allowed || !reservation.eventId) {
     return NextResponse.json({ error: "Hourly Dictate limit reached." }, {
