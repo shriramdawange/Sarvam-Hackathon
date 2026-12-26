@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     );
   } catch {
     return NextResponse.json(
-      { error: "Usage controls are not ready. Apply the platform readiness migration before using AI." },
+      { error: "Your assistant is temporarily unavailable. Please try again shortly." },
       { status: 503 },
     );
   }
