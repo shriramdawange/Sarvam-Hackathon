@@ -7,7 +7,7 @@ import {
   LayoutDashboard, ArrowLeftRight, TrendingUp, TrendingDown, HandCoins,
   CalendarClock, Wallet, Target, BarChart3, Sparkles, GraduationCap,
   Settings, LogOut, Menu, Sun, Moon, Monitor, X, Search, ChevronDown,
-  Bell, ShieldCheck, CircleHelp,
+  Bell, ShieldCheck, CircleHelp, Film,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,7 @@ const navItems: NavItem[] = [
   { href: "/goals", label: "Goals", icon: <Target /> },
   { href: "/analytics", label: "Reports", icon: <BarChart3 /> },
   { href: "/assistant", label: "AI Coach", icon: <Sparkles />, badge: "AI" },
+  { href: "/studio", label: "Content Studio", icon: <Film /> },
   { href: "/literacy", label: "Learn", icon: <GraduationCap /> },
   { href: "/settings", label: "Settings", icon: <Settings /> },
 ];
