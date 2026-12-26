@@ -9,6 +9,7 @@ import {
 } from "@/lib/imports/engine";
 import { transactionSchema } from "@/lib/validation";
 import { config } from "@/lib/config";
+import { finalizeUsage, reserveUsage, writeAuditLog } from "@/lib/usage/ledger";
 
 export interface ImportPreview {
   rows: ParsedRow[];
@@ -31,6 +32,15 @@ export async function previewImportRows(
 
   const user = await requireUser();
   const supabase = await createSupabaseServerClient();
+  let reservation;
+  try {
+    reservation = await reserveUsage(user.id, "import_preview", config.limits.importPerHour, "local", "local-parser");
+  } catch {
+    return { rows: [], unique: [], duplicates: [], total: 0, error: "Import is temporarily unavailable. Please try again shortly." };
+  }
+  if (!reservation.allowed || !reservation.eventId) {
+    return { rows: [], unique: [], duplicates: [], total: 0, error: "Hourly import preview limit reached. Please try again later." };
+  }
 
   const parsed = rowsToParsed(rawRows as Record<string, string>[], source);
   const existing = await supabase
@@ -44,6 +54,14 @@ export async function previewImportRows(
   );
 
   const { unique, duplicates } = dedupeRows(parsed, existingFingerprints, rowFingerprint);
+  await finalizeUsage(user.id, {
+    eventId: reservation.eventId, status: "succeeded", provider: "local",
+    metadata: { source, rowCount: parsed.length },
+  }).catch(() => undefined);
+  await writeAuditLog(user.id, {
+    eventType: "finance.import.previewed",
+    metadata: { source, rowCount: parsed.length, uniqueCount: unique.length },
+  }).catch(() => undefined);
   return { rows: parsed, unique, duplicates, total: parsed.length };
 }
 
@@ -60,6 +78,15 @@ export async function previewTextImport(
 
   const user = await requireUser();
   const supabase = await createSupabaseServerClient();
+  let reservation;
+  try {
+    reservation = await reserveUsage(user.id, "import_preview", config.limits.importPerHour, "local", "local-parser");
+  } catch {
+    return { rows: [], unique: [], duplicates: [], total: 0, error: "Import is temporarily unavailable. Please try again shortly." };
+  }
+  if (!reservation.allowed || !reservation.eventId) {
+    return { rows: [], unique: [], duplicates: [], total: 0, error: "Hourly import preview limit reached. Please try again later." };
+  }
 
   const { parseEmailText, parseSmsText } = await import("@/lib/imports/engine");
   const parsed = source === "sms" ? parseSmsText(trimmed) : parseEmailText(trimmed);
@@ -74,6 +101,14 @@ export async function previewTextImport(
   );
 
   const { unique, duplicates } = dedupeRows(parsed, existingFingerprints, rowFingerprint);
+  await finalizeUsage(user.id, {
+    eventId: reservation.eventId, status: "succeeded", provider: "local",
+    metadata: { source, rowCount: parsed.length },
+  }).catch(() => undefined);
+  await writeAuditLog(user.id, {
+    eventType: "finance.import.previewed",
+    metadata: { source, rowCount: parsed.length, uniqueCount: unique.length },
+  }).catch(() => undefined);
   return { rows: parsed, unique, duplicates, total: parsed.length };
 }
 
@@ -93,6 +128,16 @@ export async function confirmImport(rows: unknown[], source: "csv" | "xlsx" | "p
   );
 
   if (parsed.length === 0) return { ok: false, error: "Nothing to import" };
+
+  let reservation;
+  try {
+    reservation = await reserveUsage(user.id, "import_confirm", config.limits.importPerHour, "local", "local-importer");
+  } catch {
+    return { ok: false, error: "Import is temporarily unavailable. Please try again shortly." };
+  }
+  if (!reservation.allowed || !reservation.eventId) {
+    return { ok: false, error: "Hourly import confirmation limit reached. Please try again later." };
+  }
 
   const existing = await supabase
     .from("transactions")
@@ -153,7 +198,13 @@ export async function confirmImport(rows: unknown[], source: "csv" | "xlsx" | "p
 
   if (payload.length > 0) {
     const { error } = await supabase.from("transactions").insert(payload);
-    if (error) return { ok: false, error: error.message };
+    if (error) {
+      await finalizeUsage(user.id, {
+        eventId: reservation.eventId, status: "failed", provider: "local",
+        metadata: { source, rowCount: parsed.length, reason: "transaction_insert_failed" },
+      }).catch(() => undefined);
+      return { ok: false, error: "Could not import your transactions. Please check the file and try again." };
+    }
   }
 
   if (batch?.data?.id) {
@@ -164,6 +215,14 @@ export async function confirmImport(rows: unknown[], source: "csv" | "xlsx" | "p
       .eq("user_id", user.id);
   }
 
+  await finalizeUsage(user.id, {
+    eventId: reservation.eventId, status: "succeeded", provider: "local",
+    metadata: { source, rowCount: parsed.length, insertedCount: payload.length, duplicateCount: duplicates.length },
+  }).catch(() => undefined);
+  await writeAuditLog(user.id, {
+    eventType: "finance.import.confirmed",
+    metadata: { source, rowCount: parsed.length, insertedCount: payload.length, duplicateCount: duplicates.length },
+  }).catch(() => undefined);
   return { ok: true, inserted: payload.length, batchId: batch?.data?.id ?? "" };
 }
 
@@ -180,7 +239,7 @@ export async function exportTransactions(): Promise<
     .eq("user_id", user.id)
     .order("transaction_date", { ascending: false });
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not prepare your export. Please try again." };
 
   const header = [
     "date",
@@ -236,7 +295,7 @@ export async function deleteAllUserData(): Promise<{ ok: boolean; error?: string
 
   for (const table of tables) {
     const { error } = await supabase.from(table).delete().eq("user_id", user.id);
-    if (error) return { ok: false, error: error.message };
+    if (error) return { ok: false, error: "Could not delete all of your data. Please try again." };
   }
   void config;
   return { ok: true };

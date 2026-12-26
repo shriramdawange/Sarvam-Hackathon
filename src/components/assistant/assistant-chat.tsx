@@ -7,19 +7,16 @@ import { Send, Mic, Square, Volume2, Plus, Sparkles, Check, X, Trash2, Loader2, 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/toast";
 import { askAssistant, executeAgentAction, deleteConversation } from "@/lib/actions/assistant";
 import { cn, formatINR } from "@/lib/utils";
 import type { AiConversation, AiMessage } from "@/types/db";
-import type { AgentPendingAction, AgentToolCall } from "@/lib/agent/engine";
+import type { AgentPendingAction } from "@/lib/agent/engine";
 
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  toolCalls?: AgentToolCall[];
-  mode?: "sarvam" | "local" | "error";
 }
 
 const SUGGESTIONS = [
@@ -35,7 +32,6 @@ function toChat(messages: AiMessage[]): ChatMessage[] {
     id: m.id,
     role: m.role === "user" ? "user" : "assistant",
     content: m.content,
-    toolCalls: Array.isArray(m.tool_calls) ? (m.tool_calls as AgentToolCall[]) : undefined,
   }));
 }
 
@@ -59,6 +55,7 @@ export function AssistantChat({
   const [pending, setPending] = React.useState<AgentPendingAction[]>([]);
   const [approving, setApproving] = React.useState<number | null>(null);
   const [recording, setRecording] = React.useState(false);
+  const [recordingMode, setRecordingMode] = React.useState<"saaras" | "dictate">("saaras");
   const [speakingId, setSpeakingId] = React.useState<string | null>(null);
   const recorderRef = React.useRef<MediaRecorder | null>(null);
   const chunksRef = React.useRef<Blob[]>([]);
@@ -119,7 +116,8 @@ export function AssistantChat({
     }
   }
 
-  async function startRecording() {
+  async function startRecording(mode: "saaras" | "dictate" = "saaras") {
+    setRecordingMode(mode);
     if (!navigator.mediaDevices?.getUserMedia) {
       toast({ title: "Microphone unavailable", description: "This browser cannot record audio.", variant: "error" });
       return;
@@ -134,12 +132,14 @@ export function AssistantChat({
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
         const form = new FormData();
         form.append("audio", blob, "question.webm");
-        form.append("language", "en-IN");
+        form.append("language", mode === "dictate" ? "auto" : "en-IN");
         try {
-          const res = await fetch("/api/stt", { method: "POST", body: form });
+          const endpoint = mode === "dictate" ? "/api/dictate" : "/api/stt";
+          const res = await fetch(endpoint, { method: "POST", body: form });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error ?? "Transcription failed");
-          if (data.transcript) setInput(String(data.transcript));
+          const recognisedText = mode === "dictate" ? data.text : data.transcript;
+          if (recognisedText) setInput(String(recognisedText));
         } catch (err) {
           toast({ title: "Voice input failed", description: (err as Error).message, variant: "error" });
         }
@@ -174,6 +174,54 @@ export function AssistantChat({
       toast({ title: "Could not play answer", description: (err as Error).message, variant: "error" });
     } finally {
       setSpeakingId(null);
+    }
+  }
+
+  async function requestTokenFactory() {
+    const question = input.trim();
+    if (!question || sending) return;
+    try {
+      const res = await fetch("/api/token-factory", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question,
+          context: messages.slice(-4).map((message) => `${message.role}: ${message.content}`).join("\n"),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Second opinion failed");
+      setMessages((items) => [...items, {
+        id: `token-factory-${Date.now()}`,
+        role: "assistant",
+        content: `**Second opinion**\n\n${data.answer}`,
+      }]);
+      setInput("");
+    } catch (err) {
+      toast({ title: "Second opinion unavailable", description: (err as Error).message, variant: "error" });
+    }
+  }
+
+  async function reviewWithPrism() {
+    const note = input.trim();
+    if (!note) return;
+    try {
+      const res = await fetch("/api/prism/review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ note }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Note review failed");
+      const review = data.answers?.review_level;
+      const missing = data.answers?.missing_details;
+      toast({
+        title: `Review: ${String(review?.choice ?? "review unavailable").replace(/_/g, " ")}`,
+        variant: "info",
+        description: `Confidence ${typeof review?.confidence === "number" ? `${Math.round(review.confidence * 100)}%` : "not supplied"} · Missing details probability ${typeof missing?.noul === "number" ? `${Math.round(missing.noul * 100)}%` : "not supplied"}`,
+      });
+    } catch (err) {
+      toast({ title: "Review unavailable", description: (err as Error).message, variant: "error" });
     }
   }
 
@@ -224,9 +272,9 @@ export function AssistantChat({
             <Sparkles className="h-4 w-4" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">PaisaSense companion</p>
+            <p className="text-sm font-medium">DARK companion</p>
             <p className="text-[11px] text-muted-foreground">
-              {sarvamEnabled ? "Powered by Sarvam AI · reads your records only" : "Offline reasoning mode · reads your records only"}
+              "Your personal financial companion · answers grounded in your records"
             </p>
           </div>
           {conversationId ? (
@@ -278,22 +326,12 @@ export function AssistantChat({
                 </div>
                 {m.role === "assistant" ? (
                   <div className="flex flex-wrap items-center gap-2 pl-1">
-                    {m.mode ? (
-                      <Badge variant="outline" className="text-[10px]">
-                        {m.mode === "sarvam" ? "Sarvam AI" : m.mode === "local" ? "Offline engine" : "Fallback"}
-                      </Badge>
-                    ) : null}
-                    {m.toolCalls && m.toolCalls.length > 0 ? (
-                      <span className="text-[10px] text-muted-foreground">
-                        Checked: {m.toolCalls.map((t) => t.name.replace(/_/g, " ")).join(", ")}
-                      </span>
-                    ) : null}
                     <button
                       type="button"
                       onClick={() => speak(m)}
                       disabled={speakingId === m.id || !sarvamEnabled}
                       className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground disabled:opacity-50"
-                      title={sarvamEnabled ? "Listen" : "Voice output needs SARVAM_API_KEY"}
+                      title={sarvamEnabled ? "Listen to this answer" : "Voice playback is temporarily unavailable"}
                     >
                       {speakingId === m.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Volume2 className="h-3 w-3" />}
                       Listen
@@ -330,7 +368,7 @@ export function AssistantChat({
 
         <div className="border-t border-border p-3">
           <form
-            className="flex items-end gap-2"
+            className="flex flex-wrap items-end gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               send(input);
@@ -338,14 +376,25 @@ export function AssistantChat({
           >
             <Button
               type="button"
-              variant={recording ? "destructive" : "outline"}
+              variant={recording && recordingMode === "saaras" ? "destructive" : "outline"}
               size="icon"
-              onClick={recording ? stopRecording : startRecording}
-              aria-label={recording ? "Stop recording" : "Speak your question"}
-              disabled={!sarvamEnabled}
-              title={sarvamEnabled ? undefined : "Voice input needs SARVAM_API_KEY"}
+              onClick={recording && recordingMode === "saaras" ? stopRecording : () => startRecording("saaras")}
+              aria-label={recording && recordingMode === "saaras" ? "Stop voice recording" : "Transcribe voice input"}
+              disabled={!sarvamEnabled || (recording && recordingMode !== "saaras")}
+              title={sarvamEnabled ? "Transcribe voice input" : "Voice input is temporarily unavailable"}
             >
-              {recording ? <Square /> : <Mic />}
+              {recording && recordingMode === "saaras" ? <Square /> : <Mic />}
+            </Button>
+            <Button
+              type="button"
+              variant={recording && recordingMode === "dictate" ? "destructive" : "outline"}
+              size="icon"
+              onClick={recording && recordingMode === "dictate" ? stopRecording : () => startRecording("dictate")}
+              aria-label={recording && recordingMode === "dictate" ? "Stop voice note recording" : "Clean up a voice note"}
+              disabled={!sarvamEnabled || (recording && recordingMode !== "dictate")}
+              title={sarvamEnabled ? "Clean up a voice note" : "Voice note processing is temporarily unavailable"}
+            >
+              {recording && recordingMode === "dictate" ? <Square /> : <Sparkles />}
             </Button>
             <Textarea
               value={input}
@@ -362,6 +411,12 @@ export function AssistantChat({
               className="min-h-10 max-h-36 resize-none"
               aria-label="Your question"
             />
+            <Button type="button" size="sm" variant="outline" onClick={reviewWithPrism} disabled={!input.trim() || sending || recording} title="Check for unclear or missing details">
+              Review note
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={requestTokenFactory} disabled={!input.trim() || sending || recording} title="Compare with an independent second opinion">
+              Get a second opinion
+            </Button>
             <Button type="submit" size="icon" disabled={!input.trim() || sending} aria-label="Send">
               {sending ? <Loader2 className="animate-spin" /> : <Send />}
             </Button>

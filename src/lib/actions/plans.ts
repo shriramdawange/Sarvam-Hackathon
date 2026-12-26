@@ -48,7 +48,7 @@ export async function createEmi(input: unknown): Promise<ActionResult> {
     })
     .select("*")
     .maybeSingle();
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this change. Please review the details and try again." };
   revalidate();
   return { ok: true, id: data?.id };
 }
@@ -78,7 +78,7 @@ export async function updateEmi(id: string, input: unknown): Promise<ActionResul
     })
     .eq("id", id)
     .eq("user_id", user.id);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this change. Please review the details and try again." };
   revalidate();
   return { ok: true, id };
 }
@@ -87,7 +87,7 @@ export async function deleteEmi(id: string): Promise<ActionResult> {
   const user = await requireUser();
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from("emi_schedules").delete().eq("id", id).eq("user_id", user.id);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this change. Please review the details and try again." };
   revalidate();
   return { ok: true };
 }
@@ -118,7 +118,7 @@ export async function createRecurringPayment(input: unknown): Promise<ActionResu
     })
     .select("*")
     .maybeSingle();
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this change. Please review the details and try again." };
   revalidate();
   return { ok: true, id: data?.id };
 }
@@ -146,7 +146,7 @@ export async function updateRecurringPayment(id: string, input: unknown): Promis
     })
     .eq("id", id)
     .eq("user_id", user.id);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this change. Please review the details and try again." };
   revalidate();
   return { ok: true, id };
 }
@@ -159,7 +159,7 @@ export async function deleteRecurringPayment(id: string): Promise<ActionResult> 
     .delete()
     .eq("id", id)
     .eq("user_id", user.id);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this change. Please review the details and try again." };
   revalidate();
   return { ok: true };
 }
@@ -189,7 +189,7 @@ export async function createBudget(input: unknown): Promise<ActionResult> {
     )
     .select("*")
     .maybeSingle();
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this change. Please review the details and try again." };
   revalidate();
   return { ok: true, id: data?.id };
 }
@@ -198,7 +198,7 @@ export async function deleteBudget(id: string): Promise<ActionResult> {
   const user = await requireUser();
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from("budgets").delete().eq("id", id).eq("user_id", user.id);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this change. Please review the details and try again." };
   revalidate();
   return { ok: true };
 }
@@ -226,7 +226,7 @@ export async function createSavingsGoal(input: unknown): Promise<ActionResult> {
     })
     .select("*")
     .maybeSingle();
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this change. Please review the details and try again." };
   revalidate();
   return { ok: true, id: data?.id };
 }
@@ -251,7 +251,7 @@ export async function updateSavingsGoal(id: string, input: unknown): Promise<Act
     })
     .eq("id", id)
     .eq("user_id", user.id);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this change. Please review the details and try again." };
   revalidate();
   return { ok: true, id };
 }
@@ -264,7 +264,7 @@ export async function deleteSavingsGoal(id: string): Promise<ActionResult> {
     .delete()
     .eq("id", id)
     .eq("user_id", user.id);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this change. Please review the details and try again." };
   revalidate();
   return { ok: true };
 }
@@ -291,7 +291,7 @@ export async function contributeToGoal(input: unknown): Promise<ActionResult> {
     contributed_date: d.contributed_date,
     notes: d.notes ?? null,
   });
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this change. Please review the details and try again." };
 
   const saved = Math.max((goal.saved_amount ?? 0) + d.amount, 0);
   await supabase

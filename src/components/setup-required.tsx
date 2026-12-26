@@ -1,30 +1,31 @@
-import { AlertTriangle } from "lucide-react";
-import { missingPublicEnv } from "@/lib/config";
+import Link from "next/link";
+import { ArrowLeft, Clock3 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 /**
- * Shown instead of a crash when the Supabase connection is not configured.
- * Lists only variable names, never values.
+ * Calm, customer-facing fallback for a temporarily unavailable service.
+ * Technical configuration details stay in private server logs and deployment docs.
  */
-export function SetupRequired() {
-  const missing = missingPublicEnv();
+export function ServiceUnavailable() {
   return (
-    <div className="mx-auto mt-16 max-w-xl rounded-2xl border bg-card p-6 shadow-sm">
-      <div className="flex items-center gap-2 text-amber-600">
-        <AlertTriangle className="h-5 w-5" aria-hidden />
-        <h1 className="text-lg font-semibold">Connect Supabase to continue</h1>
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        PaisaSense stores everything in your Supabase project. Set these variables in <code>.env.local</code>{" "}
-        (or your hosting provider), restart the server, and apply the migrations in{" "}
-        <code>supabase/migrations</code>.
+    <section
+      role="status"
+      aria-live="polite"
+      className="mx-auto flex w-full max-w-xl flex-col items-center rounded-2xl border border-border bg-card px-6 py-10 text-center shadow-sm sm:px-10"
+    >
+      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <Clock3 className="h-6 w-6" aria-hidden />
+      </span>
+      <h1 className="mt-5 text-xl font-semibold tracking-tight">We’ll be right back</h1>
+      <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+        DARK is temporarily unavailable. Please try again shortly.
       </p>
-      <ul className="mt-4 list-inside list-disc text-sm">
-        {missing.map((name) => (
-          <li key={name}>
-            <code>{name}</code>
-          </li>
-        ))}
-      </ul>
-    </div>
+      <Link href="/" className="mt-6">
+        <Button variant="outline">
+          <ArrowLeft />
+          Back to home
+        </Button>
+      </Link>
+    </section>
   );
 }

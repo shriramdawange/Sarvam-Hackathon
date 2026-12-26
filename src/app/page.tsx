@@ -27,7 +27,7 @@ const differentiators = [
   {
     icon: <Sparkles className="h-5 w-5" />,
     title: "AI financial intelligence",
-    body: "Sarvam 105B reasons over your real records through deterministic backend tools. No invented numbers.",
+    body: "Understand your finances with clear answers based on the activity recorded in your account.",
   },
   {
     icon: <Target className="h-5 w-5" />,
@@ -47,7 +47,7 @@ const differentiators = [
   {
     icon: <ShieldCheck className="h-5 w-5" />,
     title: "Private by design",
-    body: "Row Level Security isolates every account. Keys never leave the server.",
+    body: "Your financial details are designed to stay private and separate to your account.",
   },
 ];
 
@@ -57,7 +57,7 @@ const modules = [
   ["Loans & Lending", "Borrowings and receivables with repayment history and dues."],
   ["EMIs & Bills", "Upcoming calendar, overdue indicators and monthly commitments."],
   ["Budgets & Goals", "Category limits, goal progress and required contributions."],
-  ["AI Companion", "Answers grounded in your data, with guarded write actions."],
+  ["AI Companion", "Get clear explanations and approve any changes before they are saved."],
 ];
 
 const sources = [
@@ -86,7 +86,7 @@ export default function LandingPage() {
               </svg>
             </span>
             <span className="flex flex-col leading-none">
-              <span className="text-[15px] font-semibold tracking-tight">PaisaSense</span>
+              <span className="text-[15px] font-semibold tracking-tight">DARK</span>
               <span className="text-[10px] font-medium uppercase tracking-widest text-primary">AI</span>
             </span>
           </div>
@@ -113,7 +113,7 @@ export default function LandingPage() {
         />
         <div className="container relative py-20 sm:py-28">
           <div className="mx-auto max-w-3xl text-center">
-            <Badge variant="default" className="mb-4">Built on Supabase · Sarvam AI</Badge>
+            <Badge variant="default" className="mb-4">Financial clarity for everyday life</Badge>
             <h1 className="text-balance text-4xl font-semibold leading-[1.1] tracking-tight sm:text-6xl">
               One platform for your{" "}
               <span className="text-primary">entire financial life</span>
@@ -342,7 +342,7 @@ export default function LandingPage() {
         <div className="container flex flex-col items-center justify-between gap-3 text-xs text-muted-foreground sm:flex-row">
           <p>© {new Date().getFullYear()} {config.app.name}. All rights reserved.</p>
           <p>
-            Powered by Supabase &amp; Sarvam AI · INR native · Made for India
+            INR native · Private by design · Made for India
           </p>
         </div>
       </footer>

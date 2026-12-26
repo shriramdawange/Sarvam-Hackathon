@@ -8,10 +8,9 @@ import 'core/supabase/supabase_bootstrap.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Only the public Supabase URL and publishable key are read here. There is no service-role key
-  // and no Sarvam key in this app. AI calls go through the Next.js API with the user's own token.
+  // The mobile app reads only public client configuration. Server secrets stay on the server.
   if (!Env.isConfigured) {
-    runApp(const _MissingConfigApp());
+    runApp(const _UnavailableApp());
     return;
   }
 
@@ -19,34 +18,48 @@ Future<void> main() async {
   runApp(const ProviderScope(child: DarkApp()));
 }
 
-class _MissingConfigApp extends StatelessWidget {
-  const _MissingConfigApp();
+class _UnavailableApp extends StatelessWidget {
+  const _UnavailableApp();
 
   @override
   Widget build(BuildContext context) {
+    const accent = Color(0xFFE98655);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: accent),
+      ),
       home: Scaffold(
-        body: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Configuration missing',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.schedule_rounded, size: 42, color: accent),
+                      const SizedBox(height: 18),
+                      Text(
+                        'We’ll be right back',
+                        style: Theme.of(context).textTheme.headlineSmall,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'DARK is temporarily unavailable. Please try again shortly.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 12),
-              const Text(
-                'Start the app with --dart-define values:\n'
-                '  SUPABASE_URL\n'
-                '  SUPABASE_PUBLISHABLE_KEY\n'
-                '  API_BASE_URL',
-              ),
-              const SizedBox(height: 12),
-              Text('Missing: ${Env.missingKeys().join(', ')}'),
-            ],
+            ),
           ),
         ),
       ),

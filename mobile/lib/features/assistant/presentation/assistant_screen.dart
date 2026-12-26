@@ -5,11 +5,10 @@ import '../../../core/network/api_client.dart';
 import '../data/assistant_repository.dart';
 
 class _ChatMessage {
-  const _ChatMessage({required this.fromUser, required this.text, this.engine, this.pendingActions = const []});
+  const _ChatMessage({required this.fromUser, required this.text, this.pendingActions = const []});
 
   final bool fromUser;
   final String text;
-  final String? engine;
   final List<String> pendingActions;
 }
 
@@ -59,7 +58,6 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
         _messages.add(_ChatMessage(
           fromUser: false,
           text: reply.answer,
-          engine: reply.engine,
           pendingActions: reply.pendingActions,
         ));
       });
@@ -178,17 +176,6 @@ class _Bubble extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SelectableText(message.text),
-              if (message.engine != null) ...[
-                const SizedBox(height: 6),
-                Text(
-                  switch (message.engine) {
-                    'sarvam' => 'Sarvam AI',
-                    'local' => 'Offline engine',
-                    _ => 'Fallback',
-                  },
-                  style: theme.textTheme.labelSmall,
-                ),
-              ],
               if (message.pendingActions.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text('Proposed on the web app for your approval:', style: theme.textTheme.labelMedium),
