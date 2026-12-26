@@ -13,6 +13,14 @@ This document describes code committed on `codex/dark-code-readiness`. It is an 
 - A server-guarded `/admin` workspace for users whose verified Supabase Auth `app_metadata.role` is `super_admin`. It displays minimal profile information, recent usage and audit data. It does not expose customer financial records.
 - Local-path validation for post-auth redirects, password checks, server-side mobile Bearer authentication for STT/TTS and document upload signature checks.
 
+## Additional security controls
+
+- Content Studio status tokens are signed with a dedicated `DARK_SIGNING_SECRET`, separate from the Sarvam provider API key. The secret must contain at least 32 characters.
+- Dubbing status tokens are size-bounded, user-bound, job-ID validated and expire within two hours.
+- Dubbing uploads check declared media type against basic container signatures and reject oversized requests before parsing multipart content when Content-Length is available.
+- Dubbing status polling is separately metered and rate-limited to a maximum of 240 requests per user per hour; the UI polls every 15 seconds.
+- GitHub Dependabot is configured for weekly npm and Actions updates. A scheduled CodeQL workflow scans TypeScript/JavaScript on pushes, pull requests and weekly schedule.
+
 ## Sarvam product integration work
 
 The current code branch adds application-level routes and UI for:
