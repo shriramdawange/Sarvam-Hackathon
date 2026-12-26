@@ -189,7 +189,7 @@ export function ContentStudio() {
               onChange={(event) => setVoiceCloneConsent(event.target.checked)}
               className="mt-0.5"
             />
-            <span>I have the speaker's permission or other rights needed to clone this voice for dubbing.</span>
+            <span>I have the speaker&apos;s permission or other rights needed to clone this voice for dubbing.</span>
           </label>
 
           <Button type="submit" disabled={!file || targets.length === 0 || busy || !voiceCloneConsent} className="w-full">
