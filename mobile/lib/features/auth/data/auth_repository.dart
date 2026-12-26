@@ -30,7 +30,10 @@ String authErrorMessage(Object error) {
     if (message.contains('email not confirmed')) return 'Confirm your email first, then sign in.';
     if (message.contains('already registered')) return 'An account with this email already exists.';
     if (message.contains('password')) return 'Use a stronger password (at least 8 characters).';
-    return error.message;
+    if (message.contains('rate limit') || message.contains('too many requests')) {
+      return 'Too many attempts. Please wait a moment and try again.';
+    }
+    return 'We couldn’t complete sign-in. Please check your details and try again.';
   }
   return 'Something went wrong. Please try again.';
 }
