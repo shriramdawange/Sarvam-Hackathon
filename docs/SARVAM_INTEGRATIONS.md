@@ -60,7 +60,7 @@ A Voice Agents app ID must refer to a configured and committed agent version. Th
 - Dictate only prepares a draft. It never persists a transaction automatically.
 - Prism is used for review prioritisation and missing-information checks. It is not a credit decision, fraud determination, or financial recommendation.
 - EmbeddingGemma semantic-search currently ranks text supplied in the request. It does not read all of a user's financial records or persist vectors.
-- Content Studio signed download URLs are short-lived. Persist the job ID, re-poll export status for fresh links, and do not store a download URL as a permanent asset reference.
+- Content Studio signed download URLs are short-lived. Persist the job ID, re-poll export status for fresh links, and do not store a download URL as a permanent asset reference. Status tokens use a dedicated DARK_SIGNING_SECRET, and polling is rate-limited separately.
 - Keep voice recording, media upload, and any voice cloning permission-based. Use only recordings/media you are entitled to process.
 
 ## Verification checklist before calling the integrations production-ready
