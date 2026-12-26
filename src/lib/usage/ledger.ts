@@ -5,6 +5,10 @@ export type UsageAction =
   | "document_extract"
   | "speech_to_text"
   | "text_to_speech"
+  | "dictate"
+  | "prism_decision"
+  | "token_factory"
+  | "embedding"
   | "import_preview"
   | "import_confirm";
 export type UsageProvider = "sarvam" | "local";
