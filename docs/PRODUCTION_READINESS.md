@@ -89,7 +89,7 @@ The last completed full DARK Web CI run passed dependency installation, the audi
 
 The same CI run reported **12 npm audit advisories: 4 moderate, 5 high and 3 critical**. Affected dependency families include Vitest/Vite, jsdom/parse5, Next/PostCSS, Zod and SheetJS `xlsx`. npm reported no automatic fix for the current `xlsx` package. Several proposed fixes are major-version upgrades, so they require a dedicated compatibility and regression pass; the audit has not been waived. Treat dependency remediation as a production release blocker.
 
-The new media-signature and signed-token tests extend the earlier 38-test baseline; the exact expanded test count is reported only after the latest CI run completes.
+The expanded suite now has 46 passing unit tests across 7 files, including media-signature, signed-token and financial-classification invariants.
 
 The following are not claimed as complete by this code-only change:
 - Run database migration checks and RLS/role negative tests in an isolated test project.
