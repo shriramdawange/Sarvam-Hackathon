@@ -31,6 +31,7 @@ export function ContentStudio() {
   const [jobId, setJobId] = React.useState<string | null>(null);
   const [status, setStatus] = React.useState<JobStatus | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const [voiceCloneConsent, setVoiceCloneConsent] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [translationText, setTranslationText] = React.useState("");
   const [translationSource, setTranslationSource] = React.useState("en-IN");
@@ -114,6 +115,7 @@ export function ContentStudio() {
       form.append("file", file);
       form.append("sourceLanguage", sourceLanguage);
       form.append("targetLanguages", JSON.stringify(targets));
+      form.append("voiceCloneConsent", String(voiceCloneConsent));
       const response = await fetch("/api/content-studio/dubbing", { method: "POST", body: form });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not start dubbing");
@@ -180,11 +182,21 @@ export function ContentStudio() {
             </div>
           </fieldset>
 
-          <Button type="submit" disabled={!file || targets.length === 0 || busy} className="w-full">
+          <label className="flex items-start gap-2 rounded-lg border border-border p-3 text-sm">
+            <input
+              type="checkbox"
+              checked={voiceCloneConsent}
+              onChange={(event) => setVoiceCloneConsent(event.target.checked)}
+              className="mt-0.5"
+            />
+            <span>I have the speaker's permission or other rights needed to clone this voice for dubbing.</span>
+          </label>
+
+          <Button type="submit" disabled={!file || targets.length === 0 || busy || !voiceCloneConsent} className="w-full">
             {busy ? <Loader2 className="animate-spin" /> : <Film />}
             Start dubbing
           </Button>
-          <p className="text-xs text-muted-foreground">Voice cloning is enabled to preserve the original speaker. Media is uploaded to Sarvam Content Studio for processing; choose files you are authorized to use.</p>
+          <p className="text-xs text-muted-foreground">Voice cloning starts only after you confirm permission. Media is uploaded to Sarvam Content Studio for processing; choose files you are authorized to use.</p>
         </form>
       </Card>
 
