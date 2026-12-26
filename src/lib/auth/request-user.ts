@@ -17,7 +17,7 @@ export interface RequestContext {
  */
 /** 503 response for Route Handlers when Supabase is not configured yet. */
 export function notConfiguredResponse() {
-  return NextResponse.json({ error: "Supabase is not configured on this server." }, { status: 503 });
+  return NextResponse.json({ error: "This service is temporarily unavailable. Please try again shortly." }, { status: 503 });
 }
 
 export async function getRequestContext(request: Request): Promise<RequestContext | null> {
