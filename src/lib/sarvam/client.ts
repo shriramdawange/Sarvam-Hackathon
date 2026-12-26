@@ -25,6 +25,7 @@ interface RequestOptions {
   body?: unknown;
   formData?: FormData;
   timeoutMs?: number;
+  bearerAuth?: boolean;
 }
 
 async function request<T>(opts: RequestOptions): Promise<T> {
@@ -36,10 +37,8 @@ async function request<T>(opts: RequestOptions): Promise<T> {
   const timeout = setTimeout(() => controller.abort(), opts.timeoutMs ?? config.sarvam.timeoutMs);
 
   try {
-    const headers: Record<string, string> = {
-      "api-subscription-key": config.sarvam.apiKey,
-      Authorization: `Bearer ${config.sarvam.apiKey}`,
-    };
+    const headers: Record<string, string> = { "api-subscription-key": config.sarvam.apiKey };
+    if (opts.bearerAuth !== false) headers.Authorization = `Bearer ${config.sarvam.apiKey}`;
     let payload: BodyInit | undefined;
 
     if (opts.formData) {
@@ -65,6 +64,7 @@ async function request<T>(opts: RequestOptions): Promise<T> {
       );
     }
 
+    if (res.status === 204) return undefined as T;
     const contentType = res.headers.get("content-type") ?? "";
     if (contentType.includes("application/json")) {
       return (await res.json()) as T;
@@ -390,8 +390,12 @@ export interface DubbingJobStatus {
   status?: string;
   progress?: number;
   current_step?: string;
+  current_step_label?: string;
   error_message?: string;
+  data?: DubbingJobStatus;
 }
+
+interface DubbingExportStatus { data?: { exports?: unknown[] }; exports?: unknown[] }
 
 export async function createDubbingJob(input: {
   file: File;
@@ -403,6 +407,7 @@ export async function createDubbingJob(input: {
   }
   const created = await request<DubbingJobCreated>({
     path: "/dubbing/jobs",
+    bearerAuth: false,
     body: {
       src_lang: input.sourceLanguage,
       target_langs: input.targetLanguages,
@@ -431,6 +436,7 @@ export async function createDubbingJob(input: {
 
   await request({
     path: `/dubbing/jobs/${encodeURIComponent(jobId)}/start`,
+    bearerAuth: false,
   });
   return { jobId, status: "queued" };
 }
@@ -440,14 +446,14 @@ export async function getDubbingJobStatus(jobId: string) {
   const [progress, exports] = await Promise.all([
     request<DubbingJobStatus>({
       path: `/dubbing/jobs/${encodeURIComponent(jobId)}/live-status`,
-      method: "GET",
+      method: "GET", bearerAuth: false,
     }),
-    request<unknown>({
-      path: `/dubbing/jobs/${encodeURIComponent(jobId)}/export-status`,
-      method: "GET",
+    request<DubbingExportStatus>({
+      path: `/dubbing/jobs/${encodeURIComponent(jobId)}/export-status?limit=100`,
+      method: "GET", bearerAuth: false,
     }).catch(() => null),
   ]);
-  return { ...progress, exports };
+  return { ...(progress.data ?? progress), exports: exports?.data?.exports ?? exports?.exports ?? [] };
 }
 
 /* -------------------------------------------------------------------------- */
