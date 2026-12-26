@@ -11,8 +11,8 @@ export async function POST(request: Request) {
   if (!isSupabaseConfigured()) return notConfiguredResponse();
   const ctx = await getRequestContext(request);
   if (!ctx) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
-  if (!isSarvamConfigured()) return NextResponse.json({ error: "Content Studio is not configured." }, { status: 503 });
-  if (!isDubbingStatusSigningConfigured()) return NextResponse.json({ error: "DARK_SIGNING_SECRET is not configured." }, { status: 503 });
+  if (!isSarvamConfigured()) return NextResponse.json({ error: "Media processing is temporarily unavailable. Please try again later." }, { status: 503 });
+  if (!isDubbingStatusSigningConfigured()) return NextResponse.json({ error: "Media processing is temporarily unavailable. Please try again later." }, { status: 503 });
 
   const body = await request.json().catch(() => null);
   const token = typeof body?.statusToken === "string" ? body.statusToken : "";
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   try {
     reservation = await reserveUsage(ctx.user.id, "content_studio_status", config.limits.dubbingStatusPerHour, "sarvam", "content-studio-dubbing");
   } catch {
-    return NextResponse.json({ error: "Usage controls are not ready. Apply the platform readiness migration." }, { status: 503 });
+    return NextResponse.json({ error: "Media processing is temporarily unavailable. Please try again shortly." }, { status: 503 });
   }
   if (!reservation.allowed || !reservation.eventId) {
     return NextResponse.json({ error: "Hourly status-check limit reached. Wait before polling again." }, {
@@ -46,6 +46,6 @@ export async function POST(request: Request) {
       eventId: reservation.eventId, status: "failed", provider: "sarvam",
       model: "content-studio-dubbing", latencyMs: Date.now() - startedAt,
     }).catch(() => undefined);
-    return NextResponse.json({ error: "Could not retrieve Content Studio job status." }, { status: 502 });
+    return NextResponse.json({ error: "Could not check media-processing status. Please try again." }, { status: 502 });
   }
 }
