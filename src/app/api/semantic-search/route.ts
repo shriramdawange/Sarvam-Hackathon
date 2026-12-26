@@ -60,7 +60,7 @@ export async function POST(request: Request) {
       eventType: "ai.semantic_search.completed",
       metadata: { documentCount: parsed.data.documents.length },
     }).catch(() => undefined);
-    return NextResponse.json({ model: embeddingResult.model, results: ranked });
+    return NextResponse.json({ results: ranked });
   } catch {
     await finalizeUsage(ctx.user.id, {
       eventId: reservation.eventId, status: "failed", provider: "sarvam",
