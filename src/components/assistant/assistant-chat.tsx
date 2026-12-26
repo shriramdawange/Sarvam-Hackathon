@@ -59,6 +59,7 @@ export function AssistantChat({
   const [pending, setPending] = React.useState<AgentPendingAction[]>([]);
   const [approving, setApproving] = React.useState<number | null>(null);
   const [recording, setRecording] = React.useState(false);
+  const [recordingMode, setRecordingMode] = React.useState<"saaras" | "dictate">("saaras");
   const [speakingId, setSpeakingId] = React.useState<string | null>(null);
   const recorderRef = React.useRef<MediaRecorder | null>(null);
   const chunksRef = React.useRef<Blob[]>([]);
@@ -119,7 +120,8 @@ export function AssistantChat({
     }
   }
 
-  async function startRecording() {
+  async function startRecording(mode: "saaras" | "dictate" = "saaras") {
+    setRecordingMode(mode);
     if (!navigator.mediaDevices?.getUserMedia) {
       toast({ title: "Microphone unavailable", description: "This browser cannot record audio.", variant: "error" });
       return;
@@ -134,12 +136,14 @@ export function AssistantChat({
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
         const form = new FormData();
         form.append("audio", blob, "question.webm");
-        form.append("language", "en-IN");
+        form.append("language", mode === "dictate" ? "auto" : "en-IN");
         try {
-          const res = await fetch("/api/stt", { method: "POST", body: form });
+          const endpoint = mode === "dictate" ? "/api/dictate" : "/api/stt";
+          const res = await fetch(endpoint, { method: "POST", body: form });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error ?? "Transcription failed");
-          if (data.transcript) setInput(String(data.transcript));
+          const recognisedText = mode === "dictate" ? data.text : data.transcript;
+          if (recognisedText) setInput(String(recognisedText));
         } catch (err) {
           toast({ title: "Voice input failed", description: (err as Error).message, variant: "error" });
         }
@@ -174,6 +178,54 @@ export function AssistantChat({
       toast({ title: "Could not play answer", description: (err as Error).message, variant: "error" });
     } finally {
       setSpeakingId(null);
+    }
+  }
+
+  async function requestTokenFactory() {
+    const question = input.trim();
+    if (!question || sending) return;
+    try {
+      const res = await fetch("/api/token-factory", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question,
+          context: messages.slice(-4).map((message) => `${message.role}: ${message.content}`).join("\\n"),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Second opinion failed");
+      setMessages((items) => [...items, {
+        id: `token-factory-${Date.now()}`,
+        role: "assistant",
+        content: `**Token Factory second opinion (${data.model})**\\n\\n${data.answer}`,
+        mode: "sarvam",
+      }]);
+      setInput("");
+    } catch (err) {
+      toast({ title: "Token Factory unavailable", description: (err as Error).message, variant: "error" });
+    }
+  }
+
+  async function reviewWithPrism() {
+    const note = input.trim();
+    if (!note) return;
+    try {
+      const res = await fetch("/api/prism/review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ note }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "Prism review failed");
+      const review = data.answers?.review_level;
+      const missing = data.answers?.missing_details;
+      toast({
+        title: `Prism: ${String(review?.choice ?? "review unavailable").replace(/_/g, " ")}`,
+        description: `Confidence ${typeof review?.confidence === "number" ? `${Math.round(review.confidence * 100)}%` : "not supplied"} · Missing details probability ${typeof missing?.noul === "number" ? `${Math.round(missing.noul * 100)}%` : "not supplied"}`,
+      });
+    } catch (err) {
+      toast({ title: "Prism unavailable", description: (err as Error).message, variant: "error" });
     }
   }
 
@@ -330,7 +382,7 @@ export function AssistantChat({
 
         <div className="border-t border-border p-3">
           <form
-            className="flex items-end gap-2"
+            className="flex flex-wrap items-end gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               send(input);
@@ -338,14 +390,25 @@ export function AssistantChat({
           >
             <Button
               type="button"
-              variant={recording ? "destructive" : "outline"}
+              variant={recording && recordingMode === "saaras" ? "destructive" : "outline"}
               size="icon"
-              onClick={recording ? stopRecording : startRecording}
-              aria-label={recording ? "Stop recording" : "Speak your question"}
-              disabled={!sarvamEnabled}
-              title={sarvamEnabled ? undefined : "Voice input needs SARVAM_API_KEY"}
+              onClick={recording && recordingMode === "saaras" ? stopRecording : () => startRecording("saaras")}
+              aria-label={recording && recordingMode === "saaras" ? "Stop Saaras recording" : "Transcribe with Saaras"}
+              disabled={!sarvamEnabled || (recording && recordingMode !== "saaras")}
+              title={sarvamEnabled ? "Saaras: raw speech transcript" : "Voice input needs SARVAM_API_KEY"}
             >
-              {recording ? <Square /> : <Mic />}
+              {recording && recordingMode === "saaras" ? <Square /> : <Mic />}
+            </Button>
+            <Button
+              type="button"
+              variant={recording && recordingMode === "dictate" ? "destructive" : "outline"}
+              size="icon"
+              onClick={recording && recordingMode === "dictate" ? stopRecording : () => startRecording("dictate")}
+              aria-label={recording && recordingMode === "dictate" ? "Stop Dictate recording" : "Clean up a voice note with Dictate"}
+              disabled={!sarvamEnabled || (recording && recordingMode !== "dictate")}
+              title={sarvamEnabled ? "Dictate: clean speech into a ready-to-use note" : "Dictate needs SARVAM_API_KEY"}
+            >
+              {recording && recordingMode === "dictate" ? <Square /> : <Sparkles />}
             </Button>
             <Textarea
               value={input}
@@ -362,6 +425,12 @@ export function AssistantChat({
               className="min-h-10 max-h-36 resize-none"
               aria-label="Your question"
             />
+            <Button type="button" size="sm" variant="outline" onClick={reviewWithPrism} disabled={!input.trim() || sending || recording} title="Use Sarvam Prism to triage ambiguity and missing details">
+              Prism check
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={requestTokenFactory} disabled={!input.trim() || sending || recording} title="Ask a distinct Token Factory model for a second opinion">
+              GLM second opinion
+            </Button>
             <Button type="submit" size="icon" disabled={!input.trim() || sending} aria-label="Send">
               {sending ? <Loader2 className="animate-spin" /> : <Send />}
             </Button>
