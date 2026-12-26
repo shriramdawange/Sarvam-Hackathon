@@ -69,7 +69,7 @@ begin
     raise exception 'Server role required';
   end if;
   if v_user_id is null then raise exception 'User ID required'; end if;
-  if p_action is null or p_action not in ('assistant', 'document_extract', 'speech_to_text', 'text_to_speech', 'dictate', 'prism_decision', 'token_factory', 'embedding', 'content_studio_dubbing', 'translate', 'import_preview', 'import_confirm') then
+  if p_action is null or p_action not in ('assistant', 'document_extract', 'speech_to_text', 'text_to_speech', 'dictate', 'prism_decision', 'token_factory', 'embedding', 'content_studio_dubbing', 'content_studio_status', 'translate', 'import_preview', 'import_confirm') then
     raise exception 'Unsupported usage action';
   end if;
   v_max_limit := case
