@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   if (!isSupabaseConfigured()) return notConfiguredResponse();
   const ctx = await getRequestContext(request);
   if (!ctx) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
-  if (!isSarvamConfigured()) return NextResponse.json({ error: "Sarvam Prism is not configured." }, { status: 503 });
+  if (!isSarvamConfigured()) return NextResponse.json({ error: "Note review is temporarily unavailable. Please try again later." }, { status: 503 });
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Provide a financial note up to 4,000 characters." }, { status: 400 });
@@ -24,9 +24,9 @@ export async function POST(request: Request) {
   try {
     reservation = await reserveUsage(ctx.user.id, "prism_decision", config.limits.aiPerHour, "sarvam", "sarvam-prism");
   } catch {
-    return NextResponse.json({ error: "Usage controls are not ready. Apply the platform readiness migration." }, { status: 503 });
+    return NextResponse.json({ error: "Note review is temporarily unavailable. Please try again shortly." }, { status: 503 });
   }
-  if (!reservation.allowed || !reservation.eventId) return NextResponse.json({ error: "Hourly Prism limit reached." }, {
+  if (!reservation.allowed || !reservation.eventId) return NextResponse.json({ error: "You have reached the hourly review limit. Please try again later." }, {
     status: 429, headers: { "Retry-After": String(reservation.retryAfterSeconds ?? 3600) },
   });
 
@@ -61,6 +61,6 @@ export async function POST(request: Request) {
       eventId: reservation.eventId, status: "failed", provider: "sarvam", model: "sarvam-prism",
       latencyMs: Date.now() - startedAt,
     }).catch(() => undefined);
-    return NextResponse.json({ error: "Prism review failed. Please retry." }, { status: 502 });
+    return NextResponse.json({ error: "The note could not be reviewed. Please try again." }, { status: 502 });
   }
 }
