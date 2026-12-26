@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       eventType: "ai.translation.completed",
       metadata: { characters: parsed.data.text.length, source: parsed.data.sourceLanguage, target: parsed.data.targetLanguage },
     }).catch(() => undefined);
-    return NextResponse.json({ translation, model: config.sarvam.translateModel });
+    return NextResponse.json({ translation });
   } catch {
     await finalizeUsage(ctx.user.id, {
       eventId: reservation.eventId, status: "failed", provider: "sarvam",
