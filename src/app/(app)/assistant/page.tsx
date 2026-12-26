@@ -27,12 +27,12 @@ export default async function AssistantPage({
     const supabase = await createSupabaseServerClient();
     const { data } = await supabase
       .from("ai_messages")
-      .select("*")
+      .select("id, conversation_id, user_id, role, content, created_at")
       .eq("conversation_id", active.id)
       .eq("user_id", user.id)
       .order("created_at", { ascending: true })
       .limit(200);
-    messages = (data as AiMessage[]) ?? [];
+    messages = ((data ?? []) as Omit<AiMessage, "tool_calls">[]).map((message) => ({ ...message, tool_calls: null }));
   }
 
   return (
