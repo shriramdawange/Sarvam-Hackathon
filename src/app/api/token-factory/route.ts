@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       eventType: "ai.token_factory.second_opinion",
       metadata: { model: result.model, latencyMs: Date.now() - startedAt },
     }).catch(() => undefined);
-    return NextResponse.json({ answer: result.content, model: result.model, usage: result.usage ?? null });
+    return NextResponse.json({ answer: result.content });
   } catch {
     await finalizeUsage(ctx.user.id, {
       eventId: reservation.eventId, status: "failed", provider: "sarvam",
