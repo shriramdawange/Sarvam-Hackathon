@@ -418,7 +418,7 @@ export async function createDubbingJob(input: {
   if (!jobId || !uploadUrl) throw new SarvamError("Content Studio did not return an upload URL");
 
   const signedUrl = new URL(uploadUrl);
-  if (signedUrl.protocol !== "https:") throw new SarvamError("Content Studio returned an unsafe upload URL");
+  if (signedUrl.protocol !== "https:" || !(signedUrl.hostname === "api.sarvam.ai" || signedUrl.hostname.endsWith(".blob.core.windows.net"))) throw new SarvamError("Content Studio returned an untrusted upload URL");
   const upload = await fetch(signedUrl, {
     method: "PUT",
     headers: {
@@ -431,7 +431,6 @@ export async function createDubbingJob(input: {
 
   await request({
     path: `/dubbing/jobs/${encodeURIComponent(jobId)}/start`,
-    body: {},
   });
   return { jobId, status: "queued" };
 }
