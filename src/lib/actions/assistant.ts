@@ -44,7 +44,7 @@ export async function askAssistant(
       isSarvamConfigured() ? config.sarvam.chatModel : "local",
     );
   } catch {
-    return { ok: false, error: "Usage controls are not ready. Apply the platform readiness migration before using AI." };
+    return { ok: false, error: "The assistant is temporarily unavailable. Please try again shortly." };
   }
   if (!reservation.allowed || !reservation.eventId) {
     return { ok: false, error: "Hourly AI request limit reached. Please try again later." };
