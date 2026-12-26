@@ -11,13 +11,12 @@ import { useToast } from "@/components/ui/toast";
 import { askAssistant, executeAgentAction, deleteConversation } from "@/lib/actions/assistant";
 import { cn, formatINR } from "@/lib/utils";
 import type { AiConversation, AiMessage } from "@/types/db";
-import type { AgentPendingAction, AgentToolCall } from "@/lib/agent/engine";
+import type { AgentPendingAction } from "@/lib/agent/engine";
 
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  toolCalls?: AgentToolCall[];
 }
 
 const SUGGESTIONS = [
@@ -33,7 +32,6 @@ function toChat(messages: AiMessage[]): ChatMessage[] {
     id: m.id,
     role: m.role === "user" ? "user" : "assistant",
     content: m.content,
-    toolCalls: Array.isArray(m.tool_calls) ? (m.tool_calls as AgentToolCall[]) : undefined,
   }));
 }
 
@@ -328,11 +326,6 @@ export function AssistantChat({
                 </div>
                 {m.role === "assistant" ? (
                   <div className="flex flex-wrap items-center gap-2 pl-1">
-                    {m.toolCalls && m.toolCalls.length > 0 ? (
-                      <span className="text-[10px] text-muted-foreground">
-                        Based on your financial records
-                      </span>
-                    ) : null}
                     <button
                       type="button"
                       onClick={() => speak(m)}
