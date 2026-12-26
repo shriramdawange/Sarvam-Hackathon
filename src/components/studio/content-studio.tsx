@@ -120,7 +120,7 @@ export function ContentStudio() {
       setJobId(data.jobId);
       setStatusToken(data.statusToken);
       setStatus({ status: data.status ?? "queued" });
-      toast({ title: "Dubbing job started", description: "You can keep this page open to follow its progress." });
+      toast({ title: "Dubbing job started", variant: "success", description: "You can keep this page open to follow its progress." });
     } catch (err) {
       setError((err as Error).message);
     } finally {
