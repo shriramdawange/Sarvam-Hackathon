@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { config, isSupabaseConfigured } from "@/lib/config";
-import { SetupRequired } from "@/components/setup-required";
+import { ServiceUnavailable } from "@/components/setup-required";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -28,7 +28,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </Link>
       </header>
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 pb-12">
-        {isSupabaseConfigured() ? children : <SetupRequired />}
+        {isSupabaseConfigured() ? children : <ServiceUnavailable />}
       </main>
       <footer className="relative z-10 px-6 pb-6 text-center text-xs text-muted-foreground">
         Educational budgeting assistance — not regulated financial, investment or credit advice.
