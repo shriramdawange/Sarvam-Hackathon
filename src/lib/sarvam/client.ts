@@ -376,6 +376,83 @@ export async function translateText(
 }
 
 /* -------------------------------------------------------------------------- */
+/* Content Studio: multilingual dubbing jobs                                  */
+/* -------------------------------------------------------------------------- */
+
+export interface DubbingJobCreated {
+  status?: string;
+  message?: string;
+  data?: { job_id?: string; upload_url?: string; processing_started?: boolean };
+}
+
+export interface DubbingJobStatus {
+  job_id?: string;
+  status?: string;
+  progress?: number;
+  current_step?: string;
+  error_message?: string;
+}
+
+export async function createDubbingJob(input: {
+  file: File;
+  sourceLanguage: string;
+  targetLanguages: string[];
+}) {
+  if (input.targetLanguages.length === 0 || input.targetLanguages.length > 3) {
+    throw new SarvamError("Choose between one and three target languages");
+  }
+  const created = await request<DubbingJobCreated>({
+    path: "/dubbing/jobs",
+    body: {
+      src_lang: input.sourceLanguage,
+      target_langs: input.targetLanguages,
+      export_options: ["video", "audio", "srt"],
+      voice_cloning: true,
+      num_speakers: 1,
+      editor_flow: false,
+      job_name: input.file.name.slice(0, 120),
+    },
+  });
+  const jobId = created.data?.job_id;
+  const uploadUrl = created.data?.upload_url;
+  if (!jobId || !uploadUrl) throw new SarvamError("Content Studio did not return an upload URL");
+
+  const signedUrl = new URL(uploadUrl);
+  if (signedUrl.protocol !== "https:") throw new SarvamError("Content Studio returned an unsafe upload URL");
+  const upload = await fetch(signedUrl, {
+    method: "PUT",
+    headers: {
+      "Content-Type": input.file.type || "application/octet-stream",
+      "x-ms-blob-type": "BlockBlob",
+    },
+    body: input.file,
+  });
+  if (!upload.ok) throw new SarvamError("Could not upload media to Content Studio", upload.status);
+
+  await request({
+    path: `/dubbing/jobs/${encodeURIComponent(jobId)}/start`,
+    body: {},
+  });
+  return { jobId, status: "queued" };
+}
+
+export async function getDubbingJobStatus(jobId: string) {
+  if (!/^[a-zA-Z0-9_-]{4,120}$/.test(jobId)) throw new SarvamError("Invalid dubbing job ID");
+  const [progress, exports] = await Promise.all([
+    request<DubbingJobStatus>({
+      path: `/dubbing/jobs/${encodeURIComponent(jobId)}/live-status`,
+      method: "GET",
+    }),
+    request<unknown>({
+      path: `/dubbing/jobs/${encodeURIComponent(jobId)}/export-status`,
+      method: "GET",
+    }).catch(() => null),
+  ]);
+  return { ...progress, exports };
+}
+
+/* -------------------------------------------------------------------------- */
+/* -------------------------------------------------------------------------- */
 /* Document AI: asynchronous Sarvam Vision parse job                         */
 /* -------------------------------------------------------------------------- */
 
