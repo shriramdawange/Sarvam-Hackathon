@@ -190,7 +190,7 @@ export function AssistantChat({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           question,
-          context: messages.slice(-4).map((message) => `${message.role}: ${message.content}`).join("\\n"),
+          context: messages.slice(-4).map((message) => `${message.role}: ${message.content}`).join("\n"),
         }),
       });
       const data = await res.json();
@@ -198,7 +198,7 @@ export function AssistantChat({
       setMessages((items) => [...items, {
         id: `token-factory-${Date.now()}`,
         role: "assistant",
-        content: `**Token Factory second opinion (${data.model})**\\n\\n${data.answer}`,
+        content: `**Token Factory second opinion (${data.model})**\n\n${data.answer}`,
         mode: "sarvam",
       }]);
       setInput("");
