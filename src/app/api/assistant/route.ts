@@ -133,13 +133,6 @@ export async function POST(request: Request) {
   return NextResponse.json({
     conversationId,
     answer: response.answer,
-    mode: response.mode,
-    toolCalls: response.toolCalls,
     pendingActions: response.pendingActions,
-    usage: {
-      inputTokens: response.usage?.inputTokens ?? 0,
-      outputTokens: response.usage?.outputTokens ?? 0,
-      tracked: usageTracked,
-    },
   });
 }
