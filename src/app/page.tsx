@@ -113,7 +113,7 @@ export default function LandingPage() {
         />
         <div className="container relative py-20 sm:py-28">
           <div className="mx-auto max-w-3xl text-center">
-            <Badge variant="default" className="mb-4">Built on Supabase · Sarvam AI</Badge>
+            <Badge variant="default" className="mb-4">Financial clarity for everyday life</Badge>
             <h1 className="text-balance text-4xl font-semibold leading-[1.1] tracking-tight sm:text-6xl">
               One platform for your{" "}
               <span className="text-primary">entire financial life</span>
@@ -342,7 +342,7 @@ export default function LandingPage() {
         <div className="container flex flex-col items-center justify-between gap-3 text-xs text-muted-foreground sm:flex-row">
           <p>© {new Date().getFullYear()} {config.app.name}. All rights reserved.</p>
           <p>
-            Powered by Supabase &amp; Sarvam AI · INR native · Made for India
+            INR native · Private by design · Made for India
           </p>
         </div>
       </footer>
