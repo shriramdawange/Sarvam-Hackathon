@@ -17,6 +17,7 @@ interface JobStatus {
   status?: string;
   progress?: number;
   current_step?: string;
+  current_step_label?: string;
   error_message?: string;
   exports?: unknown;
 }
@@ -52,7 +53,10 @@ export function ContentStudio() {
         if (!response.ok) throw new Error(data.error ?? "Could not check dubbing status");
         if (cancelled) return;
         setStatus(data);
-        if (!["completed", "failed", "partially_completed", "rejected"].includes(String(data.status))) {
+        const terminalJob = ["completed", "failed", "partial_failure", "deleted"].includes(String(data.status));
+        const jobExports = Array.isArray(data.exports) ? data.exports as { status?: string }[] : [];
+        const exportsSettled = jobExports.length > 0 && jobExports.every((item) => ["completed", "failed"].includes(String(item.status)));
+        if (!terminalJob || (data.status === "completed" && !exportsSettled)) {
           timer = setTimeout(poll, 5000);
         }
       } catch (err) {
@@ -125,7 +129,7 @@ export function ContentStudio() {
   }
 
   const exports = Array.isArray(status?.exports)
-    ? status.exports as { status?: string; language?: string; format?: string; download_url?: string }[]
+    ? status.exports as { status?: string; target_language?: string; export_type?: string; is_stale?: boolean; download_url?: string }[]
     : [];
 
   return (
@@ -207,13 +211,13 @@ export function ContentStudio() {
             {typeof status?.progress === "number" ? (
               <div className="space-y-1">
                 <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.max(0, Math.min(100, status.progress))}%` }} /></div>
-                <p className="text-xs text-muted-foreground">{status.progress}% · {status.current_step ?? "Processing"}</p>
+                <p className="text-xs text-muted-foreground">{status.progress}% · {status.current_step_label ?? status.current_step ?? "Processing"}</p>
               </div>
             ) : null}
             {status?.error_message ? <p className="text-sm text-destructive">{status.error_message}</p> : null}
-            {exports.filter((item) => item.status === "completed" && typeof item.download_url === "string" && item.download_url.startsWith("https://")).map((item) => (
+            {exports.filter((item) => item.status === "completed" && !item.is_stale && typeof item.download_url === "string" && item.download_url.startsWith("https://")).map((item) => (
               <a key={item.download_url} href={item.download_url} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-lg border border-border p-3 text-sm hover:bg-muted">
-                <Download className="h-4 w-4" /> {item.language ?? "Output"} · {item.format ?? "Download"}
+                <Download className="h-4 w-4" /> {item.target_language ?? "Output"} · {item.export_type ?? "Download"}
               </a>
             ))}
           </div>
