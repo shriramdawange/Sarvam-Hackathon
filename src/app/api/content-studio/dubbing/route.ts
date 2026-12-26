@@ -29,6 +29,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "For this web demo, media must be 50 MB or smaller." }, { status: 413 });
   }
 
+  const voiceCloneConsent = form.get("voiceCloneConsent") === "true";
+  if (!voiceCloneConsent) return NextResponse.json({ error: "Confirm you have the speaker's permission before enabling voice cloning." }, { status: 400 });
+
   const sourceLanguage = String(form.get("sourceLanguage") ?? "auto");
   let targetLanguages: unknown;
   try { targetLanguages = JSON.parse(String(form.get("targetLanguages") ?? "[]")); } catch { targetLanguages = null; }
@@ -62,7 +65,7 @@ export async function POST(request: Request) {
     await finalizeUsage(ctx.user.id, {
       eventId: reservation.eventId, status: "succeeded", provider: "sarvam",
       model: "content-studio-dubbing", latencyMs: Date.now() - startedAt,
-      metadata: { mediaBytes: file.size, targetLanguages },
+      metadata: { mediaBytes: file.size, targetLanguages, voiceCloneConsent: true },
     }).catch(() => undefined);
     await writeAuditLog(ctx.user.id, {
       eventType: "ai.content_studio.dubbing_started",
