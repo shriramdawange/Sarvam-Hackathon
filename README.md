@@ -25,6 +25,8 @@ DARK is a personal finance intelligence platform for everyday financial life. It
 5. **No silent financial access.** No bank scraping, no silent SMS/inbox reading and no requests for passwords, OTPs or UPI PINs.
 6. **AI supports decisions, not regulated advice.** Calculations are deterministic; the model explains results and can propose actions for user approval.
 
+For a reproducible hackathon walkthrough, evidence rubric and metrics checklist, see the [DARK hackathon scorecard](docs/SARVAM_HACKATHON_SCORECARD.md).
+
 ## Sarvam integrations
 
 DARK uses Sarvam for financial reasoning, Indian-language voice, document extraction, multilingual content and assisted review. See the [Sarvam integration map](docs/SARVAM_INTEGRATIONS.md) for actual routes, model names, privacy notes and validation steps.
