@@ -129,10 +129,10 @@ function safeTokenCount(value: unknown): number {
 export async function chatCompletion(
   messages: ChatMessage[],
   tools?: ChatTool[],
-  opts: { temperature?: number; maxTokens?: number } = {},
+  opts: { temperature?: number; maxTokens?: number; model?: string } = {},
 ): Promise<ChatCompletionResult> {
   const body: Record<string, unknown> = {
-    model: config.sarvam.chatModel,
+    model: opts.model ?? config.sarvam.chatModel,
     messages,
     temperature: opts.temperature ?? 0.2,
     max_tokens: opts.maxTokens ?? 1200,
@@ -173,6 +173,127 @@ export async function chatCompletion(
     : undefined;
 
   return { content, toolCalls, raw: res, model: res.model ?? config.sarvam.chatModel, usage };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Token Factory: additional open-weight model route                         */
+/* -------------------------------------------------------------------------- */
+
+export async function tokenFactoryCompletion(
+  messages: ChatMessage[],
+  opts: { temperature?: number; maxTokens?: number } = {},
+): Promise<ChatCompletionResult> {
+  return chatCompletion(messages, undefined, {
+    ...opts,
+    model: config.sarvam.tokenFactoryModel,
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Sarvam Prism: calibrated typed decisions                                   */
+/* -------------------------------------------------------------------------- */
+
+export interface PrismQuestion {
+  type: "noul" | "choice" | "score";
+  instructions: string;
+  criteria?: Record<string, string> | string[];
+}
+
+export interface PrismResult {
+  model: string;
+  answers: Record<string, {
+    type: "noul" | "choice" | "score";
+    noul?: number;
+    choice?: string;
+    score?: number;
+    confidence?: number;
+    probabilities?: Record<string, number>;
+    legend?: Record<string, string>;
+  }>;
+  usage?: { input_tokens?: number; output_tokens?: number };
+}
+
+export async function prismDecision(
+  state: unknown,
+  questions: Record<string, PrismQuestion>,
+): Promise<PrismResult> {
+  if (state === undefined || state === null) {
+    throw new SarvamError("Prism requires a non-null decision state");
+  }
+  if (!questions || Object.keys(questions).length === 0) {
+    throw new SarvamError("Prism requires at least one typed question");
+  }
+  return request<PrismResult>({
+    path: "/v2/systemone",
+    body: { model: "sarvam-prism", state, questions },
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Token Factory embeddings (EmbeddingGemma 2)                                */
+/* -------------------------------------------------------------------------- */
+
+interface EmbeddingResponse {
+  data?: { embedding?: number[]; index?: number }[];
+  model?: string;
+  usage?: { prompt_tokens?: number; total_tokens?: number };
+}
+
+export async function createEmbeddings(texts: string[]): Promise<number[][]> {
+  if (texts.length === 0 || texts.length > 64) {
+    throw new SarvamError("Embedding requests must contain between 1 and 64 texts");
+  }
+  const input = texts.map((text) => text.trim()).filter(Boolean);
+  if (input.length !== texts.length || input.some((text) => text.length > 12_000)) {
+    throw new SarvamError("Embedding inputs must be non-empty and at most 12,000 characters");
+  }
+  const result = await request<EmbeddingResponse>({
+    path: "/v2/embeddings",
+    body: { model: "embeddinggemma-2", input },
+  });
+  const vectors = (result.data ?? [])
+    .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
+    .map((item) => item.embedding ?? []);
+  if (vectors.length !== input.length || vectors.some((vector) => vector.length === 0)) {
+    throw new SarvamError("EmbeddingGemma returned an incomplete vector response");
+  }
+  return vectors;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Dictate: clean speech into ready-to-use text                               */
+/* -------------------------------------------------------------------------- */
+
+interface DictateResponse {
+  request_id?: string;
+  model?: string;
+  transcript?: string;
+  text?: string;
+  language_code?: string | null;
+  corrections?: { heard: string; wrote: string; source: string }[];
+  degraded?: string | null;
+  output?: { text?: string; usage?: Record<string, number> };
+  usage?: { audio_duration_s?: number; words?: number; llm_input_tokens?: number; llm_output_tokens?: number };
+}
+
+export async function dictateAudio(
+  audioBlob: Blob,
+  fileName = "voice-note.webm",
+  languageCode = "auto",
+): Promise<DictateResponse> {
+  if (!audioBlob.size || audioBlob.size > 10_000_000) {
+    throw new SarvamError("Dictate audio must be between 1 byte and 10 MB");
+  }
+  const form = new FormData();
+  form.append("file", audioBlob, fileName);
+  form.append("language_code", languageCode);
+  form.append("mode", "codemix");
+  form.append("style", JSON.stringify({ preset: "clean", rules: "Keep Indian currency values and dates as digits. Preserve merchant names." }));
+  form.append(
+    "output_rules",
+    "Return a compact JSON object with fields: intent (expense, income, transfer, loan, repayment, or other), amount_inr (number or null), merchant (string or null), transaction_date (ISO date or null), note (string). Do not infer any missing value. Use null when the speaker did not say it. This is only a draft; never state that a transaction was saved.",
+  );
+  return request<DictateResponse>({ path: "/v2/dictate", formData: form });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -255,33 +376,76 @@ export async function translateText(
 }
 
 /* -------------------------------------------------------------------------- */
-/* Vision / document understanding                                            */
+/* Document AI: asynchronous Sarvam Vision parse job                         */
 /* -------------------------------------------------------------------------- */
 
-interface VisionResponse {
-  choices?: { message?: { content?: string } }[];
+interface DocumentJobResponse {
+  job_id?: string;
+  status?: string;
 }
 
-export async function extractDocumentText(imageBase64: string, mimeType = "image/png"): Promise<string> {
-  const res = await request<VisionResponse>({
-    path: "/v1/chat/completions",
-    body: {
-      model: config.sarvam.visionModel,
-      messages: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "text",
-              text: "Extract every transaction from this bank statement as JSON lines with fields date, description, amount, debit_or_credit. Return only JSON lines, no prose.",
-            },
-            { type: "image_url", image_url: { url: `data:${mimeType};base64,${imageBase64}` } },
-          ],
-        },
-      ],
-    },
+interface DocumentStatusResponse {
+  job_id?: string;
+  status?: string;
+  error?: string;
+  error_message?: string;
+}
+
+function collectDocumentText(value: unknown, output: string[] = [], depth = 0): string[] {
+  if (depth > 12 || value === null || value === undefined) return output;
+  if (Array.isArray(value)) {
+    for (const item of value) collectDocumentText(item, output, depth + 1);
+    return output;
+  }
+  if (typeof value === "object") {
+    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+      if (key === "text" && typeof item === "string" && item.trim()) output.push(item.trim());
+      else collectDocumentText(item, output, depth + 1);
+    }
+  }
+  return output;
+}
+
+export async function extractDocumentText(
+  file: File,
+  language = "indic",
+): Promise<string> {
+  const form = new FormData();
+  form.append("file", file, file.name || "statement.pdf");
+  form.append("language", language);
+  form.append("output_format", "md");
+  form.append("content_type", "printed");
+  if (config.sarvam.visionModel) form.append("model", config.sarvam.visionModel);
+
+  const job = await request<DocumentJobResponse>({
+    path: "/doc-ai/v1/job/parse",
+    formData: form,
   });
-  const content = res.choices?.[0]?.message?.content ?? "";
-  if (!content) throw new SarvamError("Sarvam Vision returned no content");
-  return content;
+  if (!job.job_id) throw new SarvamError("Document AI did not return a job ID");
+
+  const terminal = new Set(["completed", "partially_completed", "failed", "rejected"]);
+  let status: DocumentStatusResponse | undefined;
+  for (let attempt = 0; attempt < 24; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 1250));
+    status = await request<DocumentStatusResponse>({
+      path: `/doc-ai/v1/job/${encodeURIComponent(job.job_id)}/status`,
+      method: "GET",
+    });
+    if (status.status && terminal.has(status.status)) break;
+  }
+
+  if (!status?.status || !terminal.has(status.status)) {
+    throw new SarvamError("Document AI job is still processing. Retry the document request shortly.", 408);
+  }
+  if (status.status !== "completed" && status.status !== "partially_completed") {
+    throw new SarvamError(status.error_message ?? status.error ?? "Sarvam Document AI could not parse this document");
+  }
+
+  const result = await request<unknown>({
+    path: `/doc-ai/v1/job/${encodeURIComponent(job.job_id)}/results`,
+    method: "GET",
+  });
+  const blocks = [...new Set(collectDocumentText(result))];
+  if (blocks.length === 0) throw new SarvamError("Document AI returned no readable text");
+  return blocks.join("\n");
 }
