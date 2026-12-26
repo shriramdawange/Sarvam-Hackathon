@@ -29,6 +29,7 @@ export const config = {
     apiKey: value(process.env.SARVAM_API_KEY),
     baseUrl: value(process.env.SARVAM_BASE_URL, "https://api.sarvam.ai").replace(/\/$/, ""),
     chatModel: value(process.env.SARVAM_CHAT_MODEL, "sarvam-105b"),
+    tokenFactoryModel: value(process.env.SARVAM_TOKEN_FACTORY_MODEL, "glm5.3"),
     sttModel: value(process.env.SARVAM_STT_MODEL, "saaras:v4"),
     ttsModel: value(process.env.SARVAM_TTS_MODEL, "bulbul:v4-flash"),
     translateModel: value(process.env.SARVAM_TRANSLATE_MODEL, "mayura:v1"),
