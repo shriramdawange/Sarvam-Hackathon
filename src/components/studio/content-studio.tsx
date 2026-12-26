@@ -196,7 +196,7 @@ export function ContentStudio() {
             {busy ? <Loader2 className="animate-spin" /> : <Film />}
             Start dubbing
           </Button>
-          <p className="text-xs text-muted-foreground">Voice cloning starts only after you confirm permission. Media is uploaded to Sarvam Content Studio for processing; choose files you are authorized to use.</p>
+          <p className="text-xs text-muted-foreground">Voice cloning starts only after you confirm permission. Your selected media is processed to create the requested output; choose files you are authorized to use.</p>
         </form>
       </Card>
 
