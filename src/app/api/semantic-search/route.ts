@@ -44,22 +44,23 @@ export async function POST(request: Request) {
   try {
     const input = [
       `task: search result | query: ${parsed.data.query}`,
-      ...parsed.data.documents.map((document) => `text: ${document}`),
+      ...parsed.data.documents.map((document) => `title: none | text: ${document}`),
     ];
-    const vectors = await createEmbeddings(input);
+    const embeddingResult = await createEmbeddings(input);
+    const vectors = embeddingResult.vectors;
     const ranked = parsed.data.documents.map((text, index) => ({
       text, score: cosine(vectors[0], vectors[index + 1]),
     })).sort((a, b) => b.score - a.score).slice(0, 5);
     await finalizeUsage(ctx.user.id, {
       eventId: reservation.eventId, status: "succeeded", provider: "sarvam",
-      model: "embeddinggemma-2", latencyMs: Date.now() - startedAt,
+      model: embeddingResult.model, inputTokens: embeddingResult.inputTokens, latencyMs: Date.now() - startedAt,
       metadata: { queryCount: 1, documentCount: parsed.data.documents.length },
     }).catch(() => undefined);
     await writeAuditLog(ctx.user.id, {
       eventType: "ai.semantic_search.completed",
       metadata: { documentCount: parsed.data.documents.length },
     }).catch(() => undefined);
-    return NextResponse.json({ model: "embeddinggemma-2", results: ranked });
+    return NextResponse.json({ model: embeddingResult.model, results: ranked });
   } catch {
     await finalizeUsage(ctx.user.id, {
       eventId: reservation.eventId, status: "failed", provider: "sarvam",
