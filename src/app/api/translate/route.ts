@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   if (!isSupabaseConfigured()) return notConfiguredResponse();
   const ctx = await getRequestContext(request);
   if (!ctx) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
-  if (!isSarvamConfigured()) return NextResponse.json({ error: "Sarvam translation is not configured." }, { status: 503 });
+  if (!isSarvamConfigured()) return NextResponse.json({ error: "Translation is temporarily unavailable. Please try again later." }, { status: 503 });
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Provide text and supported source/target languages." }, { status: 400 });
@@ -30,9 +30,9 @@ export async function POST(request: Request) {
   try {
     reservation = await reserveUsage(ctx.user.id, "translate", config.limits.aiPerHour, "sarvam", config.sarvam.translateModel);
   } catch {
-    return NextResponse.json({ error: "Usage controls are not ready. Apply the platform readiness migration." }, { status: 503 });
+    return NextResponse.json({ error: "Translation is temporarily unavailable. Please try again shortly." }, { status: 503 });
   }
-  if (!reservation.allowed || !reservation.eventId) return NextResponse.json({ error: "Hourly translation limit reached." }, {
+  if (!reservation.allowed || !reservation.eventId) return NextResponse.json({ error: "You have reached the hourly translation limit. Please try again later." }, {
     status: 429, headers: { "Retry-After": String(reservation.retryAfterSeconds ?? 3600) },
   });
 
