@@ -31,6 +31,11 @@ export function ContentStudio() {
   const [status, setStatus] = React.useState<JobStatus | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [translationText, setTranslationText] = React.useState("");
+  const [translationSource, setTranslationSource] = React.useState("en-IN");
+  const [translationTarget, setTranslationTarget] = React.useState("mr-IN");
+  const [translationResult, setTranslationResult] = React.useState("");
+  const [translating, setTranslating] = React.useState(false);
 
   React.useEffect(() => {
     if (!statusToken) return;
@@ -67,6 +72,30 @@ export function ContentStudio() {
         ? current.filter((value) => value !== code)
         : current.length < 3 ? [...current, code] : current,
     );
+  }
+
+  async function translateCopy() {
+    if (!translationText.trim()) return;
+    setTranslating(true);
+    setTranslationResult("");
+    try {
+      const response = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: translationText,
+          sourceLanguage: translationSource,
+          targetLanguage: translationTarget,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Translation failed");
+      setTranslationResult(String(data.translation ?? ""));
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setTranslating(false);
+    }
   }
 
   async function startDubbing(event: React.FormEvent<HTMLFormElement>) {
@@ -190,6 +219,43 @@ export function ContentStudio() {
           </div>
         )}
         {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+      </Card>
+
+      <Card className="space-y-4 p-5 sm:p-6 xl:col-span-2">
+        <div>
+          <h2 className="font-semibold">Translate financial content</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Use Mayura to localize an explanation, alert or educational snippet for Indian-language readers.</p>
+        </div>
+        <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto]">
+          <label className="space-y-1 text-sm">
+            <span className="font-medium">From</span>
+            <select value={translationSource} onChange={(event) => setTranslationSource(event.target.value)} className="h-10 w-full rounded-lg border border-border bg-background px-3">
+              {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+            </select>
+          </label>
+          <label className="space-y-1 text-sm">
+            <span className="font-medium">To</span>
+            <select value={translationTarget} onChange={(event) => setTranslationTarget(event.target.value)} className="h-10 w-full rounded-lg border border-border bg-background px-3">
+              {LANGUAGES.filter(([code]) => code !== translationSource).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+            </select>
+          </label>
+          <div className="flex items-end">
+            <Button type="button" onClick={translateCopy} disabled={!translationText.trim() || translating} className="w-full md:w-auto">
+              {translating ? <Loader2 className="animate-spin" /> : null}
+              Translate with Mayura
+            </Button>
+          </div>
+        </div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <label className="space-y-1 text-sm">
+            <span className="font-medium">Original text</span>
+            <textarea value={translationText} onChange={(event) => setTranslationText(event.target.value)} rows={5} maxLength={5000} placeholder="Paste a short financial explanation…" className="w-full resize-y rounded-lg border border-border bg-background p-3 text-sm" />
+          </label>
+          <label className="space-y-1 text-sm">
+            <span className="font-medium">Translation</span>
+            <textarea value={translationResult} readOnly rows={5} placeholder="The translated text will appear here…" className="w-full resize-y rounded-lg border border-border bg-muted/40 p-3 text-sm" />
+          </label>
+        </div>
       </Card>
     </div>
   );
