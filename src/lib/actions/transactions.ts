@@ -63,7 +63,7 @@ export async function createTransaction(input: unknown): Promise<ActionResult> {
     .select("*")
     .maybeSingle();
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this transaction. Please review the details and try again." };
   revalidate();
   return { ok: true, id: row?.id };
 }
@@ -103,7 +103,7 @@ export async function updateTransaction(
     .eq("id", id)
     .eq("user_id", user.id);
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this transaction. Please review the details and try again." };
   revalidate();
   return { ok: true, id };
 }
@@ -116,7 +116,7 @@ export async function deleteTransaction(id: string): Promise<ActionResult> {
     .delete()
     .eq("id", id)
     .eq("user_id", user.id);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this transaction. Please review the details and try again." };
   revalidate();
   return { ok: true };
 }
@@ -168,7 +168,7 @@ export async function bulkInsertTransactions(
   }));
 
   const { error } = await supabase.from("transactions").insert(payload);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this transaction. Please review the details and try again." };
   revalidate();
   return { ok: true, id: undefined };
 }
