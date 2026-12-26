@@ -13,6 +13,8 @@ function signature(payload: string) {
 }
 
 export function createDubbingStatusToken(userId: string, jobId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error("Invalid user ID for dubbing status token.");
+  if (!/^[a-zA-Z0-9_-]{4,120}$/.test(jobId)) throw new Error("Invalid dubbing job ID.");
   const payload: DubbingTokenPayload = {
     userId,
     jobId,
@@ -24,7 +26,7 @@ export function createDubbingStatusToken(userId: string, jobId: string) {
 
 export function verifyDubbingStatusToken(token: string) {
   const [encoded, suppliedSignature, extra] = token.split(".");
-  if (!encoded || !suppliedSignature || extra) return null;
+  if (!token || token.length > 2048 || !encoded || !suppliedSignature || extra) return null;
   const expected = signature(encoded);
   const supplied = Buffer.from(suppliedSignature);
   const correct = Buffer.from(expected);
@@ -34,8 +36,11 @@ export function verifyDubbingStatusToken(token: string) {
     if (
       typeof payload.userId !== "string" ||
       typeof payload.jobId !== "string" ||
-      typeof payload.expiresAt !== "number" ||
-      payload.expiresAt < Date.now()
+      !/^[0-9a-f-]{36}$/i.test(payload.userId) ||
+      !/^[a-zA-Z0-9_-]{4,120}$/.test(payload.jobId) ||
+      !Number.isSafeInteger(payload.expiresAt) ||
+      payload.expiresAt < Date.now() ||
+      payload.expiresAt > Date.now() + 2 * 60 * 60 * 1000 + 60_000
     ) return null;
     return payload;
   } catch {
