@@ -26,7 +26,7 @@ async function loadMessages(conversationId: string | null, user: { id: string })
 export async function askAssistant(
   question: string,
   conversationId: string | null,
-): Promise<{ ok: true; response: AgentResponse; conversationId: string; messages: AiMessage[] } | { ok: false; error: string }> {
+): Promise<{ ok: true; response: Pick<AgentResponse, "answer" | "pendingActions">; conversationId: string; messages: AiMessage[] } | { ok: false; error: string }> {
   const trimmed = question.trim();
   if (!trimmed) return { ok: false, error: "Ask something first." };
   if (trimmed.length > 2000) return { ok: false, error: "Question is too long." };
@@ -124,8 +124,13 @@ export async function askAssistant(
 
   revalidatePath("/assistant");
 
-  const messages = await loadMessages(conversation, user);
-  return { ok: true, response, conversationId: conversation ?? "", messages };
+  const messages = (await loadMessages(conversation, user)).map((message) => ({ ...message, tool_calls: null }));
+  return {
+    ok: true,
+    response: { answer: response.answer, pendingActions: response.pendingActions },
+    conversationId: conversation ?? "",
+    messages,
+  };
 }
 
 /** Execute an agent-proposed mutation after explicit user approval. */
