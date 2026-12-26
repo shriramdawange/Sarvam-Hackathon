@@ -45,6 +45,7 @@ export const config = {
   limits: {
     aiPerHour: boundedInteger(process.env.AI_RATE_LIMIT_PER_HOUR, 60, 60),
     importPerHour: boundedInteger(process.env.IMPORT_RATE_LIMIT_PER_HOUR, 20, 20),
+    dubbingStatusPerHour: boundedInteger(process.env.DUBBING_STATUS_RATE_LIMIT_PER_HOUR, 240, 240),
     maxImportFileMb: boundedInteger(process.env.MAX_IMPORT_FILE_MB, 10, 50),
   },
   flags: {
