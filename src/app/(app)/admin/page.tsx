@@ -55,10 +55,9 @@ export default async function PlatformAdminPage() {
 
       {!ready ? (
         <div role="status" className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
-          <p className="font-semibold">Platform foundation migration is not ready.</p>
+          <p className="font-semibold">Some operational information is temporarily unavailable.</p>
           <p className="mt-1 text-muted-foreground">
-            Apply the versioned platform-readiness migration in the designated company Supabase project before using these controls.
-            This screen does not create projects or apply migrations.
+            Please try again later. If the issue continues, contact your platform administrator.
           </p>
         </div>
       ) : null}
