@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   const ctx = await getRequestContext(request);
   if (!ctx) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
   if (!isSarvamConfigured()) {
-    return NextResponse.json({ error: "Speech recognition is not configured." }, { status: 503 });
+    return NextResponse.json({ error: "Voice input is temporarily unavailable. Please try again later." }, { status: 503 });
   }
 
   const form = await request.formData().catch(() => null);
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   try {
     reservation = await reserveUsage(ctx.user.id, "speech_to_text", config.limits.aiPerHour);
   } catch {
-    return NextResponse.json({ error: "Usage controls are not ready. Apply the platform readiness migration." }, { status: 503 });
+    return NextResponse.json({ error: "Voice input is temporarily unavailable. Please try again shortly." }, { status: 503 });
   }
   if (!reservation.allowed || !reservation.eventId) {
     return NextResponse.json(
