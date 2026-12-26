@@ -21,7 +21,8 @@ export async function POST(request: Request) {
   if (!isSarvamConfigured()) return NextResponse.json({ error: "Content Studio is not configured." }, { status: 503 });
 
   const form = await request.formData().catch(() => null);
-  const file = form?.get("file");
+  if (!form) return NextResponse.json({ error: "Could not read the media upload form." }, { status: 400 });
+  const file = form.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "Choose an audio or video file." }, { status: 400 });
   if (!MEDIA_TYPES.has(file.type)) return NextResponse.json({ error: "Supported formats: MP4, MOV, MKV, WebM, WAV, MP3 and M4A." }, { status: 415 });
   if (file.size < 1 || file.size > 50 * 1024 * 1024) {
