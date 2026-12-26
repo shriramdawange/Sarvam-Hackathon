@@ -39,6 +39,9 @@ export const config = {
     visionModel: value(process.env.SARVAM_VISION_MODEL, "sarvam-vision-v1"),
     timeoutMs: Number(process.env.SARVAM_TIMEOUT_MS ?? 30_000),
   },
+  security: {
+    dubbingTokenSecret: value(process.env.DARK_SIGNING_SECRET),
+  },
   limits: {
     aiPerHour: boundedInteger(process.env.AI_RATE_LIMIT_PER_HOUR, 60, 60),
     importPerHour: boundedInteger(process.env.IMPORT_RATE_LIMIT_PER_HOUR, 20, 20),
@@ -51,6 +54,10 @@ export const config = {
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(config.supabase.url && config.supabase.publishableKey);
+}
+
+export function isDubbingStatusSigningConfigured(): boolean {
+  return config.security.dubbingTokenSecret.length >= 32;
 }
 
 export function isSarvamVoiceAgentConfigured(): boolean {
