@@ -15,7 +15,7 @@ This document describes code committed on `codex/dark-code-readiness`. It is an 
 
 ## Additional security controls
 
-- Content Studio status tokens are signed with a dedicated `DARK_SIGNING_SECRET`, separate from the Sarvam provider API key. The secret must contain at least 32 characters.
+- Content Studio status tokens are signed with a dedicated `DARK_SIGNING_SECRET`, separate from the Sarvam provider API key. The secret must contain at least 32 characters. Configure it in the private server environment; do not reuse the Sarvam API key.
 - Dubbing status tokens are size-bounded, user-bound, job-ID validated and expire within two hours.
 - Dubbing uploads check declared media type against basic container signatures and reject oversized requests before parsing multipart content when Content-Length is available.
 - Dubbing status polling is separately metered and rate-limited to a maximum of 240 requests per user per hour; the UI polls every 15 seconds.
@@ -51,6 +51,8 @@ NEXT_PUBLIC_APP_NAME=DARK
 AI_RATE_LIMIT_PER_HOUR=60
 IMPORT_RATE_LIMIT_PER_HOUR=20
 MAX_IMPORT_FILE_MB=10
+DUBBING_STATUS_RATE_LIMIT_PER_HOUR=240
+DARK_SIGNING_SECRET= # unique random secret, at least 32 characters
 ```
 
 `SUPABASE_SERVICE_ROLE_KEY` is privileged. It must never be exposed to the browser or Flutter app. The existing Supabase publishable key remains the only Supabase key embedded in client applications.
@@ -83,9 +85,11 @@ in the user's **app_metadata**. Do not set authorization roles in user-editable 
 
 The pre-integration baseline CI passed on an earlier branch commit using Node 22 and placeholder environment values (38 tests across 4 files; typecheck, lint and build passed). That baseline predates the Sarvam integration changes in this PR and **does not validate the latest code**.
 
-For the current integration pass, the latest GitHub Actions run must complete successfully on the latest PR head before the branch can be treated as CI-verified. A newer run had already passed typecheck but found a JSX lint issue in the Content Studio consent label; that label was corrected and a fresh run is underway. Do not treat a queued or in-progress run as a pass.
+The last completed full DARK Web CI run passed dependency installation, the audit-report step, typecheck, lint, unit tests and production build. The latest commits add more token/media security tests and CodeQL/Dependabot configuration; the newly triggered CI and CodeQL runs must complete on the current head before this expanded change is fully verified. Do not treat queued or in-progress runs as a pass.
 
 The same CI run reported **12 npm audit advisories: 4 moderate, 5 high and 3 critical**. Affected dependency families include Vitest/Vite, jsdom/parse5, Next/PostCSS, Zod and SheetJS `xlsx`. npm reported no automatic fix for the current `xlsx` package. Several proposed fixes are major-version upgrades, so they require a dedicated compatibility and regression pass; the audit has not been waived. Treat dependency remediation as a production release blocker.
+
+The new media-signature and signed-token tests extend the earlier 38-test baseline; the exact expanded test count is reported only after the latest CI run completes.
 
 The following are not claimed as complete by this code-only change:
 - Run database migration checks and RLS/role negative tests in an isolated test project.
