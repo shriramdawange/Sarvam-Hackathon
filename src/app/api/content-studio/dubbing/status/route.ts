@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getRequestContext, notConfiguredResponse } from "@/lib/auth/request-user";
-import { isSarvamConfigured, isSupabaseConfigured } from "@/lib/config";
+import { config, isSarvamConfigured, isSupabaseConfigured } from "@/lib/config";
 import { getDubbingJobStatus } from "@/lib/sarvam/client";
 import { verifyDubbingStatusToken } from "@/lib/sarvam/dubbing-token";
+import { finalizeUsage, reserveUsage } from "@/lib/usage/ledger";
 
 export const dynamic = "force-dynamic";
 
@@ -19,10 +20,31 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid or expired dubbing status token." }, { status: 403 });
   }
 
+  let reservation;
+  try {
+    reservation = await reserveUsage(ctx.user.id, "content_studio_status", config.limits.dubbingStatusPerHour, "sarvam", "content-studio-dubbing");
+  } catch {
+    return NextResponse.json({ error: "Usage controls are not ready. Apply the platform readiness migration." }, { status: 503 });
+  }
+  if (!reservation.allowed || !reservation.eventId) {
+    return NextResponse.json({ error: "Hourly status-check limit reached. Wait before polling again." }, {
+      status: 429, headers: { "Retry-After": String(reservation.retryAfterSeconds ?? 3600) },
+    });
+  }
+
+  const startedAt = Date.now();
   try {
     const status = await getDubbingJobStatus(payload.jobId);
-    return NextResponse.json(status);
+    await finalizeUsage(ctx.user.id, {
+      eventId: reservation.eventId, status: "succeeded", provider: "sarvam",
+      model: "content-studio-dubbing", latencyMs: Date.now() - startedAt,
+    }).catch(() => undefined);
+    return NextResponse.json(status, { headers: { "Cache-Control": "no-store, private" } });
   } catch {
+    await finalizeUsage(ctx.user.id, {
+      eventId: reservation.eventId, status: "failed", provider: "sarvam",
+      model: "content-studio-dubbing", latencyMs: Date.now() - startedAt,
+    }).catch(() => undefined);
     return NextResponse.json({ error: "Could not retrieve Content Studio job status." }, { status: 502 });
   }
 }
