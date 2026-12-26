@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { config } from "@/lib/config";
+import { config, isDubbingStatusSigningConfigured } from "@/lib/config";
 
 interface DubbingTokenPayload {
   userId: string;
@@ -8,8 +8,8 @@ interface DubbingTokenPayload {
 }
 
 function signature(payload: string) {
-  if (!config.sarvam.apiKey) throw new Error("Sarvam API key is required to sign dubbing status tokens.");
-  return createHmac("sha256", config.sarvam.apiKey).update(payload).digest("base64url");
+  if (!isDubbingStatusSigningConfigured()) throw new Error("DARK_SIGNING_SECRET must contain at least 32 characters.");
+  return createHmac("sha256", config.security.dubbingTokenSecret).update(payload).digest("base64url");
 }
 
 export function createDubbingStatusToken(userId: string, jobId: string) {
