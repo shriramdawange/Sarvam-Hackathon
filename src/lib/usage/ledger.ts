@@ -10,6 +10,7 @@ export type UsageAction =
   | "token_factory"
   | "embedding"
   | "content_studio_dubbing"
+  | "translate"
   | "import_preview"
   | "import_confirm";
 export type UsageProvider = "sarvam" | "local";
