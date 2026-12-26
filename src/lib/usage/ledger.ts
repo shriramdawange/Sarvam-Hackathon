@@ -9,6 +9,7 @@ export type UsageAction =
   | "prism_decision"
   | "token_factory"
   | "embedding"
+  | "content_studio_dubbing"
   | "import_preview"
   | "import_confirm";
 export type UsageProvider = "sarvam" | "local";
