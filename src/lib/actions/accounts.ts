@@ -31,7 +31,7 @@ export async function createAccount(input: unknown): Promise<ActionResult> {
     })
     .select("*")
     .maybeSingle();
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this account. Please review the details and try again." };
   revalidate();
   return { ok: true, id: data?.id };
 }
@@ -55,7 +55,7 @@ export async function updateAccount(id: string, input: unknown): Promise<ActionR
     })
     .eq("id", id)
     .eq("user_id", user.id);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this account. Please review the details and try again." };
   revalidate();
   return { ok: true, id };
 }
@@ -68,7 +68,7 @@ export async function deleteAccount(id: string): Promise<ActionResult> {
     .delete()
     .eq("id", id)
     .eq("user_id", user.id);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not save this account. Please review the details and try again." };
   revalidate();
   return { ok: true };
 }
