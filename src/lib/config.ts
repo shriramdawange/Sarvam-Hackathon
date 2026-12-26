@@ -30,6 +30,9 @@ export const config = {
     baseUrl: value(process.env.SARVAM_BASE_URL, "https://api.sarvam.ai").replace(/\/$/, ""),
     chatModel: value(process.env.SARVAM_CHAT_MODEL, "sarvam-105b"),
     tokenFactoryModel: value(process.env.SARVAM_TOKEN_FACTORY_MODEL, "glm5.3"),
+    voiceAgentOrgId: value(process.env.SARVAM_VOICE_ORG_ID),
+    voiceAgentWorkspaceId: value(process.env.SARVAM_VOICE_WORKSPACE_ID),
+    voiceAgentAppId: value(process.env.SARVAM_VOICE_APP_ID),
     sttModel: value(process.env.SARVAM_STT_MODEL, "saaras:v4"),
     ttsModel: value(process.env.SARVAM_TTS_MODEL, "bulbul:v4-flash"),
     translateModel: value(process.env.SARVAM_TRANSLATE_MODEL, "mayura:v1"),
@@ -48,6 +51,15 @@ export const config = {
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(config.supabase.url && config.supabase.publishableKey);
+}
+
+export function isSarvamVoiceAgentConfigured(): boolean {
+  return Boolean(
+    config.sarvam.apiKey &&
+    config.sarvam.voiceAgentOrgId &&
+    config.sarvam.voiceAgentWorkspaceId &&
+    config.sarvam.voiceAgentAppId,
+  );
 }
 
 export function isSarvamConfigured(): boolean {
