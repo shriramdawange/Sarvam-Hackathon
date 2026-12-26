@@ -256,6 +256,7 @@ export async function createEmbeddings(texts: string[]): Promise<EmbeddingResult
   const result = await request<EmbeddingResponse>({
     path: "/v2/embeddings",
     body: { model: "embeddinggemma-2", input },
+    bearerAuth: false,
   });
   const vectors = (result.data ?? [])
     .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
