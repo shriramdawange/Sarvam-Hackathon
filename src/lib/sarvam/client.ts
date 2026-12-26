@@ -431,14 +431,26 @@ export async function createDubbingJob(input: {
 
   const signedUrl = new URL(uploadUrl);
   if (signedUrl.protocol !== "https:" || !(signedUrl.hostname === "api.sarvam.ai" || signedUrl.hostname.endsWith(".blob.core.windows.net"))) throw new SarvamError("Content Studio returned an untrusted upload URL");
-  const upload = await fetch(signedUrl, {
-    method: "PUT",
-    headers: {
-      "Content-Type": input.file.type || "application/octet-stream",
-      "x-ms-blob-type": "BlockBlob",
-    },
-    body: input.file,
-  });
+  const uploadController = new AbortController();
+  const uploadTimeout = setTimeout(() => uploadController.abort(), 45_000);
+  let upload: Response;
+  try {
+    upload = await fetch(signedUrl, {
+      method: "PUT",
+      headers: {
+        "Content-Type": input.file.type || "application/octet-stream",
+        "x-ms-blob-type": "BlockBlob",
+      },
+      body: input.file,
+      signal: uploadController.signal,
+      cache: "no-store",
+    });
+  } catch (error) {
+    if ((error as Error).name === "AbortError") throw new SarvamError("Content Studio media upload timed out", 408, error);
+    throw new SarvamError("Content Studio media upload failed", undefined, error);
+  } finally {
+    clearTimeout(uploadTimeout);
+  }
   if (!upload.ok) throw new SarvamError("Could not upload media to Content Studio", upload.status);
 
   await request({
@@ -521,6 +533,7 @@ export async function extractDocumentText(
       path: `/doc-ai/v1/job/${encodeURIComponent(job.job_id)}/status`,
       method: "GET",
       bearerAuth: false,
+      timeoutMs: 5_000,
     });
     if (status.status && terminal.has(status.status)) break;
   }
