@@ -502,6 +502,7 @@ export async function extractDocumentText(
   const job = await request<DocumentJobResponse>({
     path: "/doc-ai/v1/job/parse",
     formData: form,
+    bearerAuth: false,
   });
   if (!job.job_id) throw new SarvamError("Document AI did not return a job ID");
 
@@ -512,6 +513,7 @@ export async function extractDocumentText(
     status = await request<DocumentStatusResponse>({
       path: `/doc-ai/v1/job/${encodeURIComponent(job.job_id)}/status`,
       method: "GET",
+      bearerAuth: false,
     });
     if (status.status && terminal.has(status.status)) break;
   }
@@ -526,6 +528,7 @@ export async function extractDocumentText(
   const result = await request<unknown>({
     path: `/doc-ai/v1/job/${encodeURIComponent(job.job_id)}/results`,
     method: "GET",
+    bearerAuth: false,
   });
   const blocks = [...new Set(collectDocumentText(result))];
   if (blocks.length === 0) throw new SarvamError("Document AI returned no readable text");
