@@ -39,7 +39,7 @@ export default async function AssistantPage({
     <div className="flex h-[calc(100dvh-7rem)] min-h-[520px] flex-col gap-4 animate-fade-in lg:h-[calc(100dvh-5.5rem)]">
       <PageHeader
         title="AI financial companion"
-        description="Answers come from your recorded data through backend tools. Actions that change your plan need your approval."
+        description="Get clear answers from your recorded finances. You stay in control—nothing changes until you approve it."
         className="mb-0"
       />
       <AssistantChat
