@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getRequestContext, notConfiguredResponse } from "@/lib/auth/request-user";
-import { config, isSarvamConfigured, isSupabaseConfigured } from "@/lib/config";
+import { config, isDubbingStatusSigningConfigured, isSarvamConfigured, isSupabaseConfigured } from "@/lib/config";
 import { getDubbingJobStatus } from "@/lib/sarvam/client";
 import { verifyDubbingStatusToken } from "@/lib/sarvam/dubbing-token";
 import { finalizeUsage, reserveUsage } from "@/lib/usage/ledger";
@@ -12,6 +12,7 @@ export async function POST(request: Request) {
   const ctx = await getRequestContext(request);
   if (!ctx) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
   if (!isSarvamConfigured()) return NextResponse.json({ error: "Content Studio is not configured." }, { status: 503 });
+  if (!isDubbingStatusSigningConfigured()) return NextResponse.json({ error: "DARK_SIGNING_SECRET is not configured." }, { status: 503 });
 
   const body = await request.json().catch(() => null);
   const token = typeof body?.statusToken === "string" ? body.statusToken : "";
