@@ -7,7 +7,6 @@ import { Send, Mic, Square, Volume2, Plus, Sparkles, Check, X, Trash2, Loader2, 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/toast";
 import { askAssistant, executeAgentAction, deleteConversation } from "@/lib/actions/assistant";
 import { cn, formatINR } from "@/lib/utils";
@@ -19,7 +18,6 @@ interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   toolCalls?: AgentToolCall[];
-  mode?: "sarvam" | "local" | "error";
 }
 
 const SUGGESTIONS = [
@@ -199,11 +197,10 @@ export function AssistantChat({
         id: `token-factory-${Date.now()}`,
         role: "assistant",
         content: `**Token Factory second opinion (${data.model})**\n\n${data.answer}`,
-        mode: "sarvam",
       }]);
       setInput("");
     } catch (err) {
-      toast({ title: "Token Factory unavailable", description: (err as Error).message, variant: "error" });
+      toast({ title: "Second opinion unavailable", description: (err as Error).message, variant: "error" });
     }
   }
 
@@ -217,16 +214,16 @@ export function AssistantChat({
         body: JSON.stringify({ note }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Prism review failed");
+      if (!res.ok) throw new Error(data.error ?? "Note review failed");
       const review = data.answers?.review_level;
       const missing = data.answers?.missing_details;
       toast({
-        title: `Prism: ${String(review?.choice ?? "review unavailable").replace(/_/g, " ")}`,
+        title: `Review: ${String(review?.choice ?? "review unavailable").replace(/_/g, " ")}`,
         variant: "info",
         description: `Confidence ${typeof review?.confidence === "number" ? `${Math.round(review.confidence * 100)}%` : "not supplied"} · Missing details probability ${typeof missing?.noul === "number" ? `${Math.round(missing.noul * 100)}%` : "not supplied"}`,
       });
     } catch (err) {
-      toast({ title: "Prism unavailable", description: (err as Error).message, variant: "error" });
+      toast({ title: "Review unavailable", description: (err as Error).message, variant: "error" });
     }
   }
 
@@ -279,7 +276,7 @@ export function AssistantChat({
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium">DARK companion</p>
             <p className="text-[11px] text-muted-foreground">
-              {sarvamEnabled ? "Powered by Sarvam AI · reads your records only" : "Offline reasoning mode · reads your records only"}
+              "Your personal financial companion · answers grounded in your records"
             </p>
           </div>
           {conversationId ? (
@@ -331,14 +328,9 @@ export function AssistantChat({
                 </div>
                 {m.role === "assistant" ? (
                   <div className="flex flex-wrap items-center gap-2 pl-1">
-                    {m.mode ? (
-                      <Badge variant="outline" className="text-[10px]">
-                        {m.mode === "sarvam" ? "Sarvam AI" : m.mode === "local" ? "Offline engine" : "Fallback"}
-                      </Badge>
-                    ) : null}
                     {m.toolCalls && m.toolCalls.length > 0 ? (
                       <span className="text-[10px] text-muted-foreground">
-                        Checked: {m.toolCalls.map((t) => t.name.replace(/_/g, " ")).join(", ")}
+                        Based on your financial records
                       </span>
                     ) : null}
                     <button
@@ -346,7 +338,7 @@ export function AssistantChat({
                       onClick={() => speak(m)}
                       disabled={speakingId === m.id || !sarvamEnabled}
                       className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground disabled:opacity-50"
-                      title={sarvamEnabled ? "Listen" : "Voice output needs SARVAM_API_KEY"}
+                      title={sarvamEnabled ? "Listen to this answer" : "Voice playback is temporarily unavailable"}
                     >
                       {speakingId === m.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Volume2 className="h-3 w-3" />}
                       Listen
@@ -394,9 +386,9 @@ export function AssistantChat({
               variant={recording && recordingMode === "saaras" ? "destructive" : "outline"}
               size="icon"
               onClick={recording && recordingMode === "saaras" ? stopRecording : () => startRecording("saaras")}
-              aria-label={recording && recordingMode === "saaras" ? "Stop Saaras recording" : "Transcribe with Saaras"}
+              aria-label={recording && recordingMode === "saaras" ? "Stop voice recording" : "Transcribe voice input"}
               disabled={!sarvamEnabled || (recording && recordingMode !== "saaras")}
-              title={sarvamEnabled ? "Saaras: raw speech transcript" : "Voice input needs SARVAM_API_KEY"}
+              title={sarvamEnabled ? "Transcribe voice input" : "Voice input is temporarily unavailable"}
             >
               {recording && recordingMode === "saaras" ? <Square /> : <Mic />}
             </Button>
@@ -405,9 +397,9 @@ export function AssistantChat({
               variant={recording && recordingMode === "dictate" ? "destructive" : "outline"}
               size="icon"
               onClick={recording && recordingMode === "dictate" ? stopRecording : () => startRecording("dictate")}
-              aria-label={recording && recordingMode === "dictate" ? "Stop Dictate recording" : "Clean up a voice note with Dictate"}
+              aria-label={recording && recordingMode === "dictate" ? "Stop voice note recording" : "Clean up a voice note"}
               disabled={!sarvamEnabled || (recording && recordingMode !== "dictate")}
-              title={sarvamEnabled ? "Dictate: clean speech into a ready-to-use note" : "Dictate needs SARVAM_API_KEY"}
+              title={sarvamEnabled ? "Clean up a voice note" : "Voice note processing is temporarily unavailable"}
             >
               {recording && recordingMode === "dictate" ? <Square /> : <Sparkles />}
             </Button>
@@ -426,11 +418,11 @@ export function AssistantChat({
               className="min-h-10 max-h-36 resize-none"
               aria-label="Your question"
             />
-            <Button type="button" size="sm" variant="outline" onClick={reviewWithPrism} disabled={!input.trim() || sending || recording} title="Use Sarvam Prism to triage ambiguity and missing details">
-              Prism check
+            <Button type="button" size="sm" variant="outline" onClick={reviewWithPrism} disabled={!input.trim() || sending || recording} title="Check for unclear or missing details">
+              Review note
             </Button>
-            <Button type="button" size="sm" variant="outline" onClick={requestTokenFactory} disabled={!input.trim() || sending || recording} title="Ask a distinct Token Factory model for a second opinion">
-              GLM second opinion
+            <Button type="button" size="sm" variant="outline" onClick={requestTokenFactory} disabled={!input.trim() || sending || recording} title="Compare with an independent second opinion">
+              Get a second opinion
             </Button>
             <Button type="submit" size="icon" disabled={!input.trim() || sending} aria-label="Send">
               {sending ? <Loader2 className="animate-spin" /> : <Send />}
