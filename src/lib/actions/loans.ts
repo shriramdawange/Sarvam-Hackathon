@@ -40,7 +40,7 @@ export async function createLoan(input: unknown): Promise<ActionResult> {
     .select("*")
     .maybeSingle();
 
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not complete this loan update. Please review the details and try again." };
 
   // Record the cash movement so the consolidated cash position reflects it, without
   // polluting earned income or spending.
@@ -94,7 +94,7 @@ export async function updateLoan(id: string, input: unknown): Promise<ActionResu
     })
     .eq("id", id)
     .eq("user_id", user.id);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not complete this loan update. Please review the details and try again." };
   revalidate();
   return { ok: true, id };
 }
@@ -103,7 +103,7 @@ export async function deleteLoan(id: string): Promise<ActionResult> {
   const user = await requireUser();
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.from("loans").delete().eq("id", id).eq("user_id", user.id);
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not complete this loan update. Please review the details and try again." };
   revalidate();
   return { ok: true };
 }
@@ -137,7 +137,7 @@ export async function recordLoanRepayment(input: unknown): Promise<ActionResult>
     })
     .select("*")
     .maybeSingle();
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: "Could not complete this loan update. Please review the details and try again." };
 
   const newOutstanding = Math.max((loan.outstanding ?? 0) - d.amount, 0);
   await supabase
