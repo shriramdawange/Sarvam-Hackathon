@@ -73,13 +73,9 @@ in the user's **app_metadata**. Do not set authorization roles in user-editable 
 
 ## CI verification and unresolved release blockers
 
-The GitHub Actions web CI workflow completed successfully on this branch using Node 22 and placeholder environment values:
+The pre-integration baseline CI passed on an earlier branch commit using Node 22 and placeholder environment values (38 tests across 4 files; typecheck, lint and build passed). That baseline predates the Sarvam integration changes in this PR and **does not validate the latest code**.
 
-- `npm ci`: passed.
-- `npm run typecheck`: passed.
-- `npm run lint`: passed (some existing non-fatal warnings may remain).
-- `npm test`: passed — 38 tests across 4 files.
-- `npm run build`: passed.
+For the current integration pass, the latest GitHub Actions run must complete successfully on the latest PR head before the branch can be treated as CI-verified. A newer run had already passed typecheck but found a JSX lint issue in the Content Studio consent label; that label was corrected and a fresh run is underway. Do not treat a queued or in-progress run as a pass.
 
 The same CI run reported **12 npm audit advisories: 4 moderate, 5 high and 3 critical**. Affected dependency families include Vitest/Vite, jsdom/parse5, Next/PostCSS, Zod and SheetJS `xlsx`. npm reported no automatic fix for the current `xlsx` package. Several proposed fixes are major-version upgrades, so they require a dedicated compatibility and regression pass; the audit has not been waived. Treat dependency remediation as a production release blocker.
 
