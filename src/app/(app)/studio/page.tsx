@@ -14,7 +14,7 @@ export default async function StudioPage() {
     <div className="space-y-5 animate-fade-in">
       <PageHeader
         title="Content Studio"
-        description="Turn a financial explainer or product demo into multilingual audio and video with Sarvam dubbing."
+        description="Turn a financial explainer or product demo into multilingual audio and video."
       />
       <ContentStudio />
     </div>
