@@ -1,8 +1,7 @@
-import { isSupabaseConfigured } from "@/lib/config";
 import { NextResponse } from "next/server";
 import { getRequestContext, notConfiguredResponse } from "@/lib/auth/request-user";
 import { extractDocumentText } from "@/lib/sarvam/client";
-import { isSarvamConfigured, config } from "@/lib/config";
+import { config, isSarvamConfigured, isSupabaseConfigured } from "@/lib/config";
 import { finalizeUsage, reserveUsage, writeAuditLog } from "@/lib/usage/ledger";
 
 export const dynamic = "force-dynamic";
@@ -64,9 +63,8 @@ export async function POST(request: Request) {
   }
 
   const startedAt = Date.now();
-  const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
   try {
-    const text = await extractDocumentText(base64, file.type);
+    const text = await extractDocumentText(file);
     await finalizeUsage(ctx.user.id, {
       eventId: reservation.eventId,
       status: "succeeded",
