@@ -15,7 +15,7 @@ grant execute on function public.is_platform_admin() to authenticated;
 create table if not exists public.ai_usage_events (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
-  action text not null check (action in ('assistant', 'document_extract', 'speech_to_text', 'text_to_speech', 'dictate', 'prism_decision', 'token_factory', 'embedding', 'content_studio_dubbing', 'translate', 'import_preview', 'import_confirm')),
+  action text not null check (action in ('assistant', 'document_extract', 'speech_to_text', 'text_to_speech', 'dictate', 'prism_decision', 'token_factory', 'embedding', 'content_studio_dubbing', 'content_studio_status', 'translate', 'import_preview', 'import_confirm')),
   provider text not null default 'local' check (provider in ('sarvam', 'local')),
   model text,
   input_tokens integer not null default 0 check (input_tokens >= 0),
@@ -74,6 +74,7 @@ begin
   end if;
   v_max_limit := case
     when p_action in ('import_preview', 'import_confirm') then 20
+    when p_action = 'content_studio_status' then 240
     else 60
   end;
   if p_hourly_limit is null or p_hourly_limit < 1 or p_hourly_limit > v_max_limit then
