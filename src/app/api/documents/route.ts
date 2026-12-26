@@ -21,7 +21,7 @@ export async function POST(request: Request) {
 
   if (!isSarvamConfigured()) {
     return NextResponse.json(
-      { error: "Document extraction is not configured. Set SARVAM_API_KEY." },
+      { error: "Document reading is temporarily unavailable. Please try again later." },
       { status: 503 },
     );
   }
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     reservation = await reserveUsage(ctx.user.id, "document_extract", config.limits.importPerHour);
   } catch {
     return NextResponse.json(
-      { error: "Usage controls are not ready. Apply the platform readiness migration before using document extraction." },
+      { error: "Document reading is temporarily unavailable. Please try again shortly." },
       { status: 503 },
     );
   }
