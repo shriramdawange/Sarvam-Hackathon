@@ -13,6 +13,22 @@ This document describes code committed on `codex/dark-code-readiness`. It is an 
 - A server-guarded `/admin` workspace for users whose verified Supabase Auth `app_metadata.role` is `super_admin`. It displays minimal profile information, recent usage and audit data. It does not expose customer financial records.
 - Local-path validation for post-auth redirects, password checks, server-side mobile Bearer authentication for STT/TTS and document upload signature checks.
 
+## Sarvam product integration work
+
+The current code branch adds application-level routes and UI for:
+- Sarvam 105B as the main assistant model, with deterministic finance tools.
+- Token Factory GLM-5.3 as a second-opinion route and EmbeddingGemma 2 for semantic ranking of user-supplied text. The embedding API follows the required query and document prefixes and records provider input tokens when returned.
+- Sarvam Prism to triage ambiguity and missing information; it is not used for fraud, credit or investment decisions.
+- Dictate to prepare a cleaned voice-note draft; it does not create a transaction.
+- Mayura text translation through the Content Studio workspace.
+- Document AI through the asynchronous parse, status and results job lifecycle.
+- Content Studio dubbing through create/upload/start/status/export calls. Voice cloning requires explicit user permission confirmation.
+- Existing Saaras and Bulbul features remain available through their transcription and text-to-speech routes.
+
+The Voice Agents SDK is not yet wired into the app: it needs a committed agent version in the Sarvam workspace and a secure WebSocket-capable backend proxy. Cowork is a separate Sarvam workspace product; a DARK Finance Ops Copilot configuration brief is available in `docs/SARVAM_COWORK_AGENT.md`. These are deliberately not described as live application integrations.
+
+See `docs/SARVAM_INTEGRATIONS.md`, `docs/SARVAM_VOICE_AGENT_BLUEPRINT.md` and `docs/SARVAM_COWORK_AGENT.md` for implementation scope and setup steps.
+
 ## Required private environment
 
 Configure these values only in the intended server runtime when the company chooses its hosting accounts:
