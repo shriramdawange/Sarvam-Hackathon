@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   if (!isSupabaseConfigured()) return notConfiguredResponse();
   const ctx = await getRequestContext(request);
   if (!ctx) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
-  if (!isSarvamConfigured()) return NextResponse.json({ error: "EmbeddingGemma is not configured." }, { status: 503 });
+  if (!isSarvamConfigured()) return NextResponse.json({ error: "Search is temporarily unavailable. Please try again later." }, { status: 503 });
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Provide a query and 1–30 text snippets." }, { status: 400 });
@@ -34,9 +34,9 @@ export async function POST(request: Request) {
   try {
     reservation = await reserveUsage(ctx.user.id, "embedding", config.limits.aiPerHour, "sarvam", "embeddinggemma-2");
   } catch {
-    return NextResponse.json({ error: "Usage controls are not ready. Apply the platform readiness migration." }, { status: 503 });
+    return NextResponse.json({ error: "Search is temporarily unavailable. Please try again shortly." }, { status: 503 });
   }
-  if (!reservation.allowed || !reservation.eventId) return NextResponse.json({ error: "Hourly embedding limit reached." }, {
+  if (!reservation.allowed || !reservation.eventId) return NextResponse.json({ error: "You have reached the hourly search limit. Please try again later." }, {
     status: 429, headers: { "Retry-After": String(reservation.retryAfterSeconds ?? 3600) },
   });
 
