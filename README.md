@@ -22,7 +22,10 @@
 [**Explore the product ↓**](#-what-is-dark) &nbsp; · &nbsp;
 [**Architecture**](#-how-dark-works) &nbsp; · &nbsp;
 [**Run locally**](#-run-dark-locally) &nbsp; · &nbsp;
-[**Hackathon scorecard**](docs/SARVAM_HACKATHON_SCORECARD.md)
+[**Hackathon scorecard**](docs/SARVAM_HACKATHON_SCORECARD.md) &nbsp; · &nbsp;
+[**RAG & Intelligence**](docs/RAG_AND_FINANCIAL_INTELLIGENCE.md) &nbsp; · &nbsp;
+[**Public Launch Guide**](docs/PUBLIC_LAUNCH_GUIDE.md) &nbsp; · &nbsp;
+[**UI/UX Checklist**](docs/UI_UX_RELEASE_CHECKLIST.md)
 
 <br/>
 
