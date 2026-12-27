@@ -92,7 +92,6 @@ export function AssistantChat({
     setConversationId(res.conversationId);
     const chat = toChat(res.messages);
     const last = chat[chat.length - 1];
-    if (last && last.role === "assistant") last.mode = res.response.mode;
     setMessages(chat);
     setPending(res.response.pendingActions ?? []);
     if (res.conversationId && res.conversationId !== activeId) {
