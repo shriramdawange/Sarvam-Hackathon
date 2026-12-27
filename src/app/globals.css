@@ -127,3 +127,64 @@
 .recharts-cartesian-axis-tick text { font-size: 11px; fill: hsl(var(--muted-foreground)); }
 .recharts-pie-label-text { font-size: 12px; }
 @media print { .no-print { display: none !important; } }
+
+
+/* DARK interaction polish: subtle motion, clear focus and reduced-motion support. */
+:root {
+  --dark-motion-fast: 140ms;
+  --dark-motion-base: 220ms;
+  --dark-motion-slow: 360ms;
+  --dark-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+:where(button, a, [role="button"], input, textarea, select) {
+  transition:
+    color var(--dark-motion-fast) ease,
+    background-color var(--dark-motion-fast) ease,
+    border-color var(--dark-motion-fast) ease,
+    box-shadow var(--dark-motion-base) var(--dark-ease-out),
+    transform var(--dark-motion-base) var(--dark-ease-out),
+    opacity var(--dark-motion-fast) ease;
+}
+:where(button, a, [role="button"], input, textarea, select):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+.dark-card,
+.chirkut-card {
+  transition:
+    border-color var(--dark-motion-base) ease,
+    box-shadow var(--dark-motion-base) var(--dark-ease-out),
+    transform var(--dark-motion-base) var(--dark-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .dark-card:hover,
+  .chirkut-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(32, 34, 31, .075);
+  }
+}
+.dark-interactive {
+  transition:
+    transform var(--dark-motion-base) var(--dark-ease-out),
+    box-shadow var(--dark-motion-base) var(--dark-ease-out),
+    background-color var(--dark-motion-fast) ease;
+}
+.dark-interactive:active {
+  transform: translateY(1px) scale(.99);
+}
+.animate-fade-in {
+  animation: dark-fade-in 320ms var(--dark-ease-out) both;
+}
+@keyframes dark-fade-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
