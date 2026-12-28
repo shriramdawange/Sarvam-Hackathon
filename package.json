@@ -11,6 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "e2e": "node scripts/e2e.mjs placeholder",
+    "e2e:unconfigured": "node scripts/e2e.mjs unconfigured",
+    "e2e:live": "node scripts/e2e.mjs live",
     "db:generate-types": "supabase gen types typescript --local > src/types/supabase.ts",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"mobile/**/*.{dart,md}\""
   },
@@ -34,6 +37,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.0.1",
     "@types/node": "^22.9.0",

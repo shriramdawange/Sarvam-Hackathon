@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import "./globals.css";
 import { config } from "@/lib/config";
 import { ToastProvider } from "@/components/ui/toast";
@@ -39,7 +40,13 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+/**
+ * Per-request rendering. The Content-Security-Policy nonce set in src/middleware.ts must be
+ * applied to Next.js's script tags. Statically prerendered HTML cannot receive a request nonce,
+ * so every page opts into dynamic rendering here.
+ */
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await connection();
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
