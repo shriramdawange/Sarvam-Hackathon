@@ -9,6 +9,7 @@ import {
 } from "@/lib/imports/engine";
 import { transactionSchema } from "@/lib/validation";
 import { config } from "@/lib/config";
+import { checkRateLimit, rateLimitActionError, RATE_LIMITS } from "@/lib/security/rate-limit";
 
 export interface ImportPreview {
   rows: ParsedRow[];
@@ -26,6 +27,12 @@ export async function previewImportRows(
   rawRows: unknown[],
   source: "csv" | "xlsx" | "pdf" | "sms" | "email",
 ): Promise<ImportPreview> {
+  await requireUser();
+  const previewLimit = rateLimitActionError(
+    await checkRateLimit(await createSupabaseServerClient(), RATE_LIMITS.importPreview),
+  );
+  if (previewLimit) return { rows: [], unique: [], duplicates: [], total: 0, error: previewLimit.error };
+
   if (!Array.isArray(rawRows)) return { rows: [], unique: [], duplicates: [], total: 0, error: "Invalid payload" };
   if (rawRows.length === 0) return { rows: [], unique: [], duplicates: [], total: 0, error: "No rows found in file" };
 
@@ -52,6 +59,12 @@ export async function previewTextImport(
   text: string,
   source: "sms" | "email",
 ): Promise<ImportPreview> {
+  await requireUser();
+  const previewLimit = rateLimitActionError(
+    await checkRateLimit(await createSupabaseServerClient(), RATE_LIMITS.importPreview),
+  );
+  if (previewLimit) return { rows: [], unique: [], duplicates: [], total: 0, error: previewLimit.error };
+
   const trimmed = (text ?? "").trim();
   if (!trimmed) return { rows: [], unique: [], duplicates: [], total: 0, error: "Paste some text first" };
   if (trimmed.length > 200_000) {
@@ -84,6 +97,9 @@ export async function confirmImport(rows: unknown[], source: "csv" | "xlsx" | "p
 > {
   const user = await requireUser();
   const supabase = await createSupabaseServerClient();
+
+  const writeLimit = rateLimitActionError(await checkRateLimit(supabase, RATE_LIMITS.importWrite));
+  if (writeLimit) return writeLimit;
 
   const parsed = rowsToParsed(
     (rows as ParsedRow[]).map((r) => ({

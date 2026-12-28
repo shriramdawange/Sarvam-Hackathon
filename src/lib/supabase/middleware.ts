@@ -6,8 +6,8 @@ import { config } from "@/lib/config";
  * Refreshes the Supabase session on every mutating request and redirects
  * unauthenticated visitors away from protected application routes.
  */
-export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request: { headers: request.headers } });
+export async function updateSession(request: NextRequest, requestHeaders: Headers = request.headers) {
+  let response = NextResponse.next({ request: { headers: requestHeaders } });
 
   if (!config.supabase.url || !config.supabase.publishableKey) {
     return response;
@@ -23,7 +23,7 @@ export async function updateSession(request: NextRequest) {
         },
         setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
           cookiesToSet.forEach(({ name, value }: { name: string; value: string }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request: { headers: request.headers } });
+          response = NextResponse.next({ request: { headers: requestHeaders } });
           cookiesToSet.forEach(({ name, value, options }: { name: string; value: string; options: CookieOptions }) =>
             response.cookies.set(name, value, options),
           );

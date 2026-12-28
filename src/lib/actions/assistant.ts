@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient, requireUser } from "@/lib/supabase/server";
+import { checkRateLimit, rateLimitActionError, RATE_LIMITS } from "@/lib/security/rate-limit";
 import { runAgent, type AgentResponse } from "@/lib/agent/engine";
 import { getFinanceDataset } from "@/lib/data";
 import { resolvePeriod } from "@/lib/period";
@@ -31,6 +32,9 @@ export async function askAssistant(
 
   const user = await requireUser();
   const supabase = await createSupabaseServerClient();
+
+  const limited = rateLimitActionError(await checkRateLimit(supabase, RATE_LIMITS.assistant));
+  if (limited) return limited;
 
   let conversation = conversationId;
   if (!conversation) {
@@ -75,6 +79,12 @@ export async function executeAgentAction(
   name: string,
   args: Record<string, unknown>,
 ): Promise<{ ok: boolean; message: string }> {
+  await requireUser();
+  const limited = rateLimitActionError(
+    await checkRateLimit(await createSupabaseServerClient(), RATE_LIMITS.agentWrite),
+  );
+  if (limited) return { ok: false, message: limited.error };
+
   if (name === "create_budget_draft") {
     const result = await createBudget({
       category_id: (args.category_id as string) ?? null,

@@ -38,6 +38,8 @@ export const config = {
   limits: {
     aiPerHour: Number(process.env.AI_RATE_LIMIT_PER_HOUR ?? 60),
     importPerHour: Number(process.env.IMPORT_RATE_LIMIT_PER_HOUR ?? 20),
+    importPreviewPerHour: Number(process.env.IMPORT_PREVIEW_RATE_LIMIT_PER_HOUR ?? 100),
+    speechPerHour: Number(process.env.SPEECH_RATE_LIMIT_PER_HOUR ?? 120),
     maxImportFileMb: Number(process.env.MAX_IMPORT_FILE_MB ?? 10),
   },
   flags: {

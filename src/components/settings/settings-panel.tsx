@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Download, Trash2, Plus, Pencil, Landmark, ShieldCheck, LogOut, FileClock } from "lucide-react";
+import { Download, Trash2, Plus, Pencil, Landmark, ShieldCheck, LogOut, FileClock, UserX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -16,6 +16,7 @@ import { updateProfile, setConsent } from "@/lib/actions/settings";
 import { createAccount, updateAccount, deleteAccount } from "@/lib/actions/accounts";
 import { exportTransactions, deleteAllUserData } from "@/lib/actions/imports";
 import { signOut } from "@/lib/auth/actions";
+import { ACCOUNT_DELETE_CONFIRMATION } from "@/lib/account/delete-account";
 import { formatINR, downloadBlob } from "@/lib/utils";
 import type { FinancialAccount, UserConsent, ImportBatch, AccountType } from "@/types/db";
 
@@ -65,6 +66,7 @@ export function SettingsPanel({ email, profile, accounts, consents, imports }: S
       <DataCard />
       <ImportsCard imports={imports} />
       <SessionCard />
+      <DeleteAccountCard />
     </div>
   );
 }
@@ -426,6 +428,95 @@ function DataCard() {
         <Field label='Type "DELETE" to confirm' htmlFor="confirm-delete">
           <Input id="confirm-delete" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" />
         </Field>
+      </Modal>
+    </Card>
+  );
+}
+
+function DeleteAccountCard() {
+  const [open, setOpen] = React.useState(false);
+  const [confirm, setConfirm] = React.useState("");
+  const [deleting, setDeleting] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const { toast } = useToast();
+
+  async function removeAccount() {
+    setDeleting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ confirm }),
+      });
+      if (res.ok) {
+        toast({ title: "Your account was deleted", variant: "success" });
+        window.location.assign("/login?deleted=1");
+        return;
+      }
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      setError(body?.error ?? "Account deletion failed. Please try again.");
+    } catch {
+      setError("Network error. Check your connection and try again.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base text-destructive">
+          <UserX className="h-4 w-4" /> Delete account
+        </CardTitle>
+        <CardDescription>
+          Permanently removes your login and every record linked to it. This cannot be undone.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button variant="destructive" size="sm" onClick={() => setOpen(true)}>
+          <Trash2 /> Delete my account
+        </Button>
+      </CardContent>
+
+      <Modal
+        open={open}
+        onOpenChange={(o) => {
+          setOpen(o);
+          if (!o) {
+            setConfirm("");
+            setError(null);
+          }
+        }}
+        title="Delete your account?"
+        description="Your sign-in and all of your financial data will be erased. Export a CSV first if you want a copy."
+        size="sm"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button
+              variant="destructive"
+              disabled={confirm !== ACCOUNT_DELETE_CONFIRMATION}
+              loading={deleting}
+              onClick={removeAccount}
+            >
+              Delete account
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <Field label={`Type "${ACCOUNT_DELETE_CONFIRMATION}" to confirm`} htmlFor="confirm-delete-account">
+            <Input
+              id="confirm-delete-account"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              autoComplete="off"
+            />
+          </Field>
+          <FormError message={error} />
+        </div>
       </Modal>
     </Card>
   );

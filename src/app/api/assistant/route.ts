@@ -2,6 +2,7 @@ import { isSupabaseConfigured } from "@/lib/config";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getRequestContext, notConfiguredResponse } from "@/lib/auth/request-user";
+import { checkRateLimit, rateLimitRouteResponse, RATE_LIMITS } from "@/lib/security/rate-limit";
 import { getFinanceDatasetWith, ALL_TIME_START, ALL_TIME_END } from "@/lib/data";
 import { runAgent } from "@/lib/agent/engine";
 
@@ -21,6 +22,9 @@ export async function POST(request: Request) {
   if (!isSupabaseConfigured()) return notConfiguredResponse();
   const ctx = await getRequestContext(request);
   if (!ctx) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
+
+  const limited = rateLimitRouteResponse(await checkRateLimit(ctx.supabase, RATE_LIMITS.assistant));
+  if (limited) return limited;
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {

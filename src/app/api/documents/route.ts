@@ -1,6 +1,7 @@
 import { isSupabaseConfigured } from "@/lib/config";
 import { NextResponse } from "next/server";
 import { getRequestContext, notConfiguredResponse } from "@/lib/auth/request-user";
+import { checkRateLimit, rateLimitRouteResponse, RATE_LIMITS } from "@/lib/security/rate-limit";
 import { extractDocumentText } from "@/lib/sarvam/client";
 import { isSarvamConfigured, config } from "@/lib/config";
 
@@ -18,6 +19,9 @@ export async function POST(request: Request) {
   if (!isSupabaseConfigured()) return notConfiguredResponse();
   const ctx = await getRequestContext(request);
   if (!ctx) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
+
+  const limited = rateLimitRouteResponse(await checkRateLimit(ctx.supabase, RATE_LIMITS.documents));
+  if (limited) return limited;
 
   if (!isSarvamConfigured()) {
     return NextResponse.json(

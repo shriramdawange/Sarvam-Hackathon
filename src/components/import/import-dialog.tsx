@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Papa from "papaparse";
-import * as XLSX from "xlsx";
+import { parseXlsxFile, XlsxImportError } from "@/lib/imports/xlsx";
 import { UploadCloud, FileSpreadsheet, FileText, MessageSquare, Mail, AlertTriangle, Check } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
@@ -74,19 +74,13 @@ export function ImportDialog({ open, onOpenChange, onImported }: ImportDialogPro
         const res = await previewImportRows(result.data, "csv");
         applyPreview(res);
       } else {
-        const buffer = await file.arrayBuffer();
-        const workbook = XLSX.read(buffer, { type: "array" });
-        const sheetName = workbook.SheetNames[0];
-        const sheet = workbook.Sheets[sheetName];
-        const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" });
-        const normalised = rows.map((r) =>
-          Object.fromEntries(Object.entries(r).map(([k, v]) => [k, String(v ?? "")])),
-        );
-        const res = await previewImportRows(normalised, "xlsx");
+        const rows = await parseXlsxFile(file);
+        const res = await previewImportRows(rows, "xlsx");
         applyPreview(res);
       }
     } catch (err) {
-      toast({ title: "Could not read file", description: (err as Error).message, variant: "error" });
+      const message = err instanceof XlsxImportError ? err.message : "The file could not be read.";
+      toast({ title: "Could not read file", description: message, variant: "error" });
     } finally {
       setLoading(false);
     }
@@ -171,7 +165,7 @@ export function ImportDialog({ open, onOpenChange, onImported }: ImportDialogPro
         <Tabs
           tabs={[
             { value: "csv", label: "CSV" },
-            { value: "xlsx", label: "Excel" },
+            { value: "xlsx", label: "Excel (.xlsx)" },
             { value: "sms", label: "SMS text" },
             { value: "email", label: "Email text" },
           ]}
@@ -203,7 +197,7 @@ export function ImportDialog({ open, onOpenChange, onImported }: ImportDialogPro
             <input
               ref={fileInputRef}
               type="file"
-              accept={tab === "csv" ? ".csv,text/csv" : ".xlsx,.xls"}
+              accept={tab === "csv" ? ".csv,text/csv" : ".xlsx"}
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/supabase/server";
+import { createSupabaseServerClient, getCurrentUser } from "@/lib/supabase/server";
+import { checkRateLimit, rateLimitRouteResponse, RATE_LIMITS } from "@/lib/security/rate-limit";
 import { speechToText } from "@/lib/sarvam/client";
 import { isSarvamConfigured } from "@/lib/config";
 
@@ -13,6 +14,11 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
+
+  const limited = rateLimitRouteResponse(
+    await checkRateLimit(await createSupabaseServerClient(), RATE_LIMITS.speech),
+  );
+  if (limited) return limited;
 
   if (!isSarvamConfigured()) {
     return NextResponse.json(
