@@ -35,7 +35,9 @@ const schema = z.object({
   is_recurring: z.boolean().default(false),
 });
 
-type FormValues = z.infer<typeof schema>;
+// zod 4 separates input (raw form values, e.g. strings from <input>) from output (parsed values).
+type FormInput = z.input<typeof schema>;
+type FormValues = z.output<typeof schema>;
 
 interface TransactionFormProps {
   open: boolean;
@@ -73,7 +75,7 @@ export function TransactionForm({
   const incomeCategories = categories.filter((c) => c.kind === "income");
   const transferCategories = categories.filter((c) => c.kind === "transfer");
 
-  const form = useForm<FormValues>({
+  const form = useForm<FormInput, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       type: transaction?.type ?? "expense",
