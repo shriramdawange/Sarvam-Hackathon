@@ -110,7 +110,7 @@ export default function RegisterPage() {
           </Link>
         </p>
         <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
-          By creating an account you agree to use PaisaSense AI for educational budgeting assistance.
+          By creating an account you agree to use DARK for educational budgeting assistance.
           It does not provide regulated financial, investment or credit advice.
         </p>
       </div>

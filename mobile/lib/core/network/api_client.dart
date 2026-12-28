@@ -52,7 +52,7 @@ AppException toAppException(Object error) {
     if (error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.receiveTimeout ||
         error.type == DioExceptionType.connectionError) {
-      return const AppException('Could not reach PaisaSense. Check your connection and try again.');
+      return const AppException('Could not reach DARK. Check your connection and try again.');
     }
     if (error.response?.statusCode == 401) {
       return const AppException('Your session has expired. Please sign in again.');

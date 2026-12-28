@@ -1,5 +1,5 @@
 /**
- * Domain types for PaisaSense AI.
+ * Domain types for DARK.
  * These mirror the Supabase schema defined in supabase/migrations and are used
  * across the server, client components and the Flutter companion app contract.
  */

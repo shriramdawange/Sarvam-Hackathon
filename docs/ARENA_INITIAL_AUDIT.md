@@ -1,4 +1,4 @@
-# Initial Audit — PaisaSense AI
+# Initial Audit — DARK
 
 Branch: `arena/01ccdf55-sarvam-hackathon` (base `main` at `5883bd3`, which includes PR #1).
 Scope: repository intelligence (Phase 1). This document records evidence. It does not claim that any feature is verified in production.

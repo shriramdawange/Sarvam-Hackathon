@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: `%s · ${config.app.name}`,
   },
   description:
-    "PaisaSense AI unifies income, expenses, borrowing, lending, EMIs, budgets and goals into one intelligent financial picture, powered by Sarvam AI.",
+    "DARK unifies income, expenses, borrowing, lending, EMIs, budgets and goals into one intelligent financial picture, powered by Sarvam AI.",
   keywords: [
     "personal finance",
     "budget",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     "AI financial assistant",
     "Sarvam AI",
   ],
-  authors: [{ name: "PaisaSense AI" }],
+  authors: [{ name: "DARK" }],
   openGraph: {
     title: `${config.app.name} — Unified Personal Finance Intelligence`,
     description:

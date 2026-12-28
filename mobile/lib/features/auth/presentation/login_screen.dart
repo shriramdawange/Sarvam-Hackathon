@@ -74,7 +74,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Icon(Icons.savings_outlined, size: 48, color: theme.colorScheme.primary),
                     const SizedBox(height: 12),
                     Text(
-                      'PaisaSense AI',
+                      'DARK',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.headlineSmall,
                     ),

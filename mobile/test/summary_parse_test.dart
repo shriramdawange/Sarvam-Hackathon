@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:paisasense_mobile/features/home/data/summary.dart';
+import 'package:dark_mobile/features/home/data/summary.dart';
 
 void main() {
   group('Summary.fromJson', () {

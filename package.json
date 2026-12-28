@@ -1,8 +1,8 @@
 {
-  "name": "paisasense-ai",
+  "name": "dark-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "PaisaSense AI \u2014 Unified Personal Finance Intelligence Platform (Next.js + Supabase + Sarvam AI)",
+  "description": "DARK \u2014 Unified Personal Finance Intelligence Platform (Next.js + Supabase + Sarvam AI)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

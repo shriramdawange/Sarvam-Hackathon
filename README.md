@@ -1,4 +1,4 @@
-# PaisaSense AI — Unified Personal Finance Intelligence
+# DARK — Unified Personal Finance Intelligence
 
 A production-oriented personal finance platform for Indian households. It unifies income, expenses,
 borrowing, lending, EMIs, recurring bills, budgets and savings goals into one financial picture, and
@@ -153,17 +153,13 @@ Then enable email auth in *Authentication → Providers*. In *Authentication →
 
 ### 2. Environment variables
 
-| Variable | Scope | Purpose |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | public | Project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public | Publishable (anon) key |
-| `SARVAM_API_KEY` | **server only** | Enables Sarvam chat, speech and translation |
-| `NEXT_PUBLIC_APP_URL` | public | Canonical origin for links |
-| `NEXT_PUBLIC_AI_DEMO_MODE` | public | Allows the deterministic fallback engine when Sarvam is absent |
+Copy `.env.example` to `.env.local` and fill in the values. The full list, where each variable is set, and which
+ones are secret are in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
-The app does not hold a service-role key. All data access runs under the signed-in user's session, so RLS
-applies to every query. Missing `NEXT_PUBLIC_SUPABASE_*` values are reported by `missingPublicEnv()` in
-`src/lib/config.ts`.
+In short: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are required. Without them the app shows
+a setup screen that lists the missing names. `SUPABASE_SERVICE_ROLE_KEY` is server-only and is used only for account
+deletion. `SARVAM_API_KEY` is server-only and enables Sarvam. Without it the assistant uses the offline engine, which is
+labelled as not AI.
 
 ### 3. Run
 
@@ -177,42 +173,85 @@ npm run build
 
 ## Deployment (Vercel)
 
-1. Import the repository in Vercel and set the root directory to the repository root.
-2. Add every variable from `.env.example` for the Production and Preview environments. Mark
-   `SARVAM_API_KEY` as sensitive.
-3. Set `NEXT_PUBLIC_APP_URL` to the deployed origin and add the same origin's `/auth/callback` to the
-   Supabase redirect allow-list.
-4. Deploy. Every `/app` route is rendered per request, so no user data is cached at the edge.
+Follow **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. It covers Supabase setup, the migration order, the redirect
+allow-lists, Google sign-in, Sarvam, and Vercel variables. Nothing in it is verified against a live deployment yet.
 
 ## Security checklist
 
-- [x] RLS enabled on all 16 tables (`enable row level security`), with policies that check `auth.uid()`.
-- [x] Cross-table references (account, category, loan, goal, batch, conversation) verified inside RLS `with check` clauses.
+- [x] RLS enabled on all 16 tables, with policies that check `auth.uid()`. (Verified on a local Postgres with stub auth. Not yet verified against a live Supabase project.)
 - [x] `anon` role has no table privileges.
-- [x] Sarvam key is read only by server modules (`src/lib/sarvam`, Route Handlers, server actions). The app has no service-role key.
-- [x] Route Handlers that the Flutter app calls accept a Supabase access token as `Authorization: Bearer` and verify it with Supabase Auth. They run queries under that user's token, so RLS applies.
-- [x] Middleware refreshes sessions and redirects unauthenticated users away from `/(app)` routes.
-- [x] Server actions validate every input with zod and re-check the session before writing.
-- [x] Audio is processed in memory and not persisted. Uploaded statements are parsed in memory; only the resulting rows are stored.
-- [x] Users can export their CSV, withdraw consent, and erase all financial data from Settings.
-- [ ] Rate limiting values are defined (`AI_RATE_LIMIT_PER_HOUR`, `IMPORT_RATE_LIMIT_PER_HOUR`) but need a shared store (for example Upstash or a Postgres counter table) before they are enforced in multi-instance production.
+- [x] Server-side rate limits, enforced in Postgres (`consume_rate_limit`). They are shared across instances and fail closed. Verified with 15 SQL checks (`supabase/tests/rate_limit_sql_check.py`).
+- [x] Account deletion removes the Supabase Auth user through a server-only route. Every user table cascades from `auth.users`. Requires an explicit confirmation, a JSON body, a same-origin request for cookie sessions (CSRF protection), and is rate limited. Covered by unit tests. Not yet run against a live project.
+- [x] Content-Security-Policy with a per-request nonce, `strict-dynamic`, no inline scripts, `frame-ancestors 'none'`. Plus `X-Frame-Options`, HSTS, COOP, CORP, and `Permissions-Policy`. Verified in a browser, including injected-script tests.
+- [x] No known vulnerabilities in `npm audit` (0 findings). The `xlsx` package was replaced, and the PostCSS advisories were resolved with an override that avoids a Next major upgrade.
+- [x] Spreadsheet imports are parsed in the browser with limits (5 MB, 5,000 rows, 40 columns). Legacy `.xls` files are no longer accepted.
+- [x] Sarvam and service-role keys are read only by server modules. A unit test fails if a Client Component imports the admin client or the service key is referenced outside its module.
+- [x] Route Handlers accept a Supabase access token as `Authorization: Bearer` (Flutter) and verify it with Supabase Auth. Queries run under that user's session, so RLS applies.
+- [x] Middleware refreshes sessions and redirects unauthenticated users away from application routes.
+- [x] Server actions validate input with zod and check the session before writing.
+- [x] Audio is processed in memory and not stored. Uploaded statements are parsed in memory; only the resulting rows are stored.
+- [x] Users can export their CSV, withdraw consent, erase financial data, or delete their account from Settings.
+- [ ] Prompt-injection defence for persistent document retrieval: not applicable yet, because persistent RAG is not implemented.
+
+## Feature status
+
+Each row says how far the feature has been verified. "Unverified" means the code exists but no end-to-end
+evidence has been recorded.
+
+| Area | Status | Evidence |
+| --- | --- | --- |
+| Ledger, categories, budgets, goals, EMI, loans | Implemented and unit-tested | `finance.test.ts`, `reconciliation.test.ts` |
+| Dashboard totals reconcile with categories and monthly cash flow | Verified (unit) | `reconciliation.test.ts` |
+| CSV statement import with dedupe preview | Implemented and tested (engine), UI verified in the live E2E suite (not run yet) | `engine.test.ts`, `live-flows.spec.ts` |
+| XLSX import (browser, limited) | Implemented and tested (parser and fixture) | `xlsx.test.ts` |
+| Security headers and CSP | Verified in a browser | `public-security.spec.ts` |
+| Rate limits | Verified in SQL. Not yet exercised over HTTP against a live project | `rate_limit_sql_check.py` |
+| Public pages, redirects, API refusals | Verified in a browser (no credentials) | `public-security.spec.ts` |
+| Registration, login, dashboard, transactions, isolation, account deletion | Written. **Not executed** (needs your Supabase project) | `live-flows.spec.ts` |
+| Google sign-in | Implemented. **Unverified** (needs Google and Supabase configuration) | `signInWithGoogle` and the placeholder E2E test (start only) |
+| Sarvam chat, speech, translation, vision | Implemented. **Unverified** (no live calls made) | `src/lib/sarvam` |
+| Offline assistant | Implemented and labelled "Offline engine (not AI)" | `src/lib/agent/local.ts` |
+| Persistent document RAG (pgvector, embeddings, citations) | **Not implemented** | — |
+| Document upload extraction | Implemented. Unverified. Output is text for review, not stored | `POST /api/documents` |
+| Reports (PDF export, month-over-month, document-grounded) | **Not implemented** beyond CSV export and the cash-flow view | — |
+| Flutter companion | Source present. **Not compiled or tested** (no Flutter SDK here) | `mobile/` |
+| Demo data (synthetic) | **Not yet written** | — |
+| Deployment on Vercel | **Not deployed** | — |
 
 ## Known limitations
 
 - Pasted SMS and email text is parsed heuristically. Bank formats vary, so every row goes through a preview step.
 - RBI's mandatory SMS-alert rule for electronic transactions above ₹500 takes effect on 1 January 2027. Not every
   transaction will produce an SMS, so statement import remains the reliable route.
-- `POST /api/documents` extracts text from a PDF, PNG or JPEG with Sarvam document understanding (needs `SARVAM_API_KEY`). The import dialog does not accept PDF uploads yet. Extracted text needs a review step before it becomes transactions.
-- Sarvam endpoint details come from the public API documentation at `docs.sarvam.ai`. Check them against the
-  current docs before going live, especially request field names for speech and vision.
+- `POST /api/documents` extracts text from a PDF, PNG or JPEG with Sarvam document understanding (needs `SARVAM_API_KEY`).
+  The import dialog does not accept PDF uploads yet. Extracted text needs review before it becomes transactions.
+- Sarvam endpoint details come from the public API documentation at `docs.sarvam.ai`. They have not been verified
+  against the live API. Check request field names for speech and vision before you rely on them.
+- Next.js 15.5 is in use. Next 16 was trialled in a scratch copy: it builds and passes unit tests, but needs an
+  ESLint flat-config rewrite, six component refactors for new React Hooks rules, and the `middleware` to `proxy`
+  rename. It is a separate upgrade with its own browser verification.
+- Pages are rendered per request so the CSP nonce can be applied. This removes static caching of HTML.
 
 ## Testing
 
 ```bash
-npm run test
+npm run typecheck     # tsc --noEmit
+npm run lint
+npm run test          # vitest: unit tests (finance, import engine, XLSX parser, reconciliation, security)
+npm run build
+npm run e2e:unconfigured   # build with no Supabase values, then Playwright
+npm run e2e                # placeholder mode: Supabase URL set to a host that is never called
+npm run e2e:live           # real project; needs E2E_* credentials (see docs/DEPLOYMENT.md)
 ```
 
-The finance engine and import parser are pure functions and are covered by unit tests in `src/**/*.test.ts`.
+Playwright needs a Chromium binary. Run `npx playwright install chromium` on a machine that can reach the
+Playwright CDN. If the CDN is blocked, point `PLAYWRIGHT_CHROMIUM_PATH` at a Chromium binary.
+
+`supabase/tests/rate_limit_sql_check.py` checks the rate-limit SQL against a local Postgres (requires `pgserver` and
+`psycopg`). It creates a stub `auth` schema, so never run it against a real project.
+
+The live E2E suite (`tests/e2e/live-flows.spec.ts`) is skipped until its credentials are set. Its results are not
+counted as passing until it has run.
 
 ## Licence
 

@@ -16,7 +16,7 @@ Future<void> main() async {
   }
 
   await initSupabase();
-  runApp(const ProviderScope(child: PaisaSenseApp()));
+  runApp(const ProviderScope(child: DarkApp()));
 }
 
 class _MissingConfigApp extends StatelessWidget {

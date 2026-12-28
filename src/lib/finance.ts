@@ -1,5 +1,5 @@
 /**
- * PaisaSense AI — deterministic financial engine.
+ * DARK — deterministic financial engine.
  *
  * Every number shown anywhere in the product (web dashboard, mobile app, AI
  * assistant) is produced here from stored records. Nothing is hardcoded and the

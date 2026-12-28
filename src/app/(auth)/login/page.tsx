@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
-import { signInWithEmail } from "@/lib/auth/actions";
+import { signInWithEmail, signInWithGoogle } from "@/lib/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,6 +15,11 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 function LoginForm() {
   const searchParams = useSearchParams();
   const next = searchParams.get("next") ?? "/overview";
+  const notice = searchParams.get("deleted")
+    ? "Your account and all of its data were deleted."
+    : searchParams.get("error") === "google"
+      ? "Google sign-in is not available right now. Use email instead."
+      : null;
   const [showPassword, setShowPassword] = React.useState(false);
   const [state, formAction, pending] = useActionState(signInWithEmail, null);
 
@@ -31,6 +36,11 @@ function LoginForm() {
         {state?.error ? (
           <Alert variant="destructive" className="mt-5">
             <AlertDescription>{state.error}</AlertDescription>
+          </Alert>
+        ) : null}
+        {!state?.error && notice ? (
+          <Alert className="mt-5">
+            <AlertDescription>{notice}</AlertDescription>
           </Alert>
         ) : null}
 
@@ -89,8 +99,20 @@ function LoginForm() {
           </Button>
         </form>
 
+        <div className="mt-6 flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          or
+          <span className="h-px flex-1 bg-border" />
+        </div>
+        <form action={signInWithGoogle} className="mt-4">
+          <input type="hidden" name="next" value={next} />
+          <Button type="submit" variant="outline" className="w-full" size="lg">
+            Continue with Google
+          </Button>
+        </form>
+
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          New to PaisaSense?{" "}
+          New to DARK?{" "}
           <Link href="/register" className="font-medium text-primary hover:underline">
             Create an account
           </Link>

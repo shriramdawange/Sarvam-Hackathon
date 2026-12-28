@@ -9,6 +9,22 @@ function redirectUrl(path: string) {
   return `${base}${path}`;
 }
 
+/**
+ * Starts Google sign-in through Supabase Auth. Requires the Google provider to be enabled in the
+ * Supabase project and the callback URL to be on its redirect allow-list (see docs/DEPLOYMENT.md).
+ * The session is established by /auth/callback, the same route used for email links.
+ */
+export async function signInWithGoogle(formData: FormData) {
+  const next = safeNext(String(formData.get("next") ?? "/overview"));
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: redirectUrl(`/auth/callback?next=${encodeURIComponent(next)}`) },
+  });
+  if (error || !data.url) redirect("/login?error=google");
+  redirect(data.url);
+}
+
 export async function signUpWithEmail(prevState: unknown, formData: FormData) {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");

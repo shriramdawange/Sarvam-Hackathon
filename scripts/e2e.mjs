@@ -9,15 +9,19 @@
 import { spawnSync } from "node:child_process";
 
 const mode = process.argv[2] ?? "unconfigured";
+// The app URL must match the Playwright baseURL (port 3100) so redirect targets can be asserted.
+const E2E_APP_URL = "http://127.0.0.1:3100";
 const modes = {
-  unconfigured: { NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "" },
+  unconfigured: { NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "", NEXT_PUBLIC_APP_URL: E2E_APP_URL },
   placeholder: {
     NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "placeholder-not-a-real-key",
+    NEXT_PUBLIC_APP_URL: E2E_APP_URL,
   },
   live: {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
+    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL ?? E2E_APP_URL,
   },
 };
 

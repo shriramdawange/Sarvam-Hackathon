@@ -224,7 +224,7 @@ export function AssistantChat({
             <Sparkles className="h-4 w-4" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium">PaisaSense companion</p>
+            <p className="text-sm font-medium">DARK companion</p>
             <p className="text-[11px] text-muted-foreground">
               {sarvamEnabled ? "Powered by Sarvam AI · reads your records only" : "Offline reasoning mode · reads your records only"}
             </p>
@@ -280,7 +280,7 @@ export function AssistantChat({
                   <div className="flex flex-wrap items-center gap-2 pl-1">
                     {m.mode ? (
                       <Badge variant="outline" className="text-[10px]">
-                        {m.mode === "sarvam" ? "Sarvam AI" : m.mode === "local" ? "Offline engine" : "Fallback"}
+                        {m.mode === "sarvam" ? "Sarvam AI" : m.mode === "local" ? "Offline engine (not AI)" : "Sarvam unavailable · offline answer"}
                       </Badge>
                     ) : null}
                     {m.toolCalls && m.toolCalls.length > 0 ? (

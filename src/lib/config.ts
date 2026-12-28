@@ -15,7 +15,7 @@ function value(raw: string | undefined, fallback = ""): string {
 
 export const config = {
   app: {
-    name: value(process.env.NEXT_PUBLIC_APP_NAME, "PaisaSense AI"),
+    name: value(process.env.NEXT_PUBLIC_APP_NAME, "DARK"),
     url: value(process.env.NEXT_PUBLIC_APP_URL, "http://localhost:3000"),
     authRedirectUrl: value(process.env.NEXT_PUBLIC_AUTH_REDIRECT_URL, "http://localhost:3000/login"),
   },

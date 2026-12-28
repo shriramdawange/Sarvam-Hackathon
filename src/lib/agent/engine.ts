@@ -40,7 +40,7 @@ export interface AgentResponse {
   error?: string;
 }
 
-const SYSTEM_PROMPT = `You are the PaisaSense AI financial companion for an Indian household.
+const SYSTEM_PROMPT = `You are the DARK financial companion for an Indian household.
 You help users understand income, expenses, cash flow, borrowing, lending, EMIs, budgets, savings goals and purchase decisions.
 
 HARD RULES:

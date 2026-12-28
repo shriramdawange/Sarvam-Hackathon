@@ -14,7 +14,7 @@ export function SetupRequired() {
         <h1 className="text-lg font-semibold">Connect Supabase to continue</h1>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        PaisaSense stores everything in your Supabase project. Set these variables in <code>.env.local</code>{" "}
+        DARK stores everything in your Supabase project. Set these variables in <code>.env.local</code>{" "}
         (or your hosting provider), restart the server, and apply the migrations in{" "}
         <code>supabase/migrations</code>.
       </p>

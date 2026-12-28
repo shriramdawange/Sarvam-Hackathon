@@ -136,6 +136,21 @@ test.describe("public pages", () => {
   });
 });
 
+test.describe("Google sign-in start", () => {
+  test("the button starts OAuth at the Supabase authorize endpoint with this app's callback", async ({ page }) => {
+    test.skip(MODE !== "placeholder", "needs a configured Supabase URL (no request leaves the browser)");
+    await page.goto("/login");
+    // Supabase builds the authorize URL locally; the browser then navigates to it. The placeholder
+    // host refuses the connection, so we only assert the outgoing request.
+    const navigation = page.waitForRequest((req) => req.url().includes("/auth/v1/authorize"), { timeout: 15_000 });
+    await page.getByRole("button", { name: "Continue with Google" }).click();
+    const req = await navigation;
+    const url = new URL(req.url());
+    expect(url.searchParams.get("provider")).toBe("google");
+    expect(url.searchParams.get("redirect_to")).toBe("http://127.0.0.1:3100/auth/callback?next=%2Foverview");
+  });
+});
+
 test.describe("unauthenticated access is refused", () => {
   const protectedPaths = ["/overview", "/transactions", "/loans", "/settings", "/assistant"];
 
