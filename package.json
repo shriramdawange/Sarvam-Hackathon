@@ -2,7 +2,7 @@
   "name": "paisasense-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "PaisaSense AI — Unified Personal Finance Intelligence Platform (Next.js + Supabase + Sarvam AI)",
+  "description": "PaisaSense AI \u2014 Unified Personal Finance Intelligence Platform (Next.js + Supabase + Sarvam AI)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -45,7 +45,7 @@
     "eslint": "^9.14.0",
     "eslint-config-next": "^15.4.0",
     "jsdom": "^31.3.0",
-    "postcss": "^8.4.49",
+    "postcss": "^8.5.35",
     "prettier": "^3.3.3",
     "tailwindcss": "^3.4.15",
     "typescript": "^5.6.3",
@@ -55,5 +55,8 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "overrides": {
+    "postcss": "^8.5.35"
   }
 }
